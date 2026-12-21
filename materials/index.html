@@ -158,7 +158,7 @@ permalink: /materials/
 <footer class="footer">M.A.S.A. QC • Client-side engineering decision support • Local calculations in browser • No external server computation. Engineering approval requires controlled standards, verified product documentation, representative qualification tests and project-specific review.</footer>
 </main>
 <script>
-const $=id=>document.getElementById(id),fmt=(x,d=3)=>Number(x).toLocaleString(undefined,{maximumFractionDigits:d});
+const $=id=>document.getElementById(id),fmt=(x,d=3)=>Math.abs(Number(x))<1e-12?"0":Number(x).toLocaleString(undefined,{maximumFractionDigits:d});
 const materials=[
 ["Epoxy primer","Protective paint","Epoxy","Atmospheric steel; compatible immersion systems","Steel","Conditional","Zinc phosphate / surface-tolerant / product-specific"],
 ["Organic zinc-rich epoxy","Protective paint","Zinc-rich epoxy","Atmospheric steel corrosion protection; compatible topcoat system","Carbon steel","Conditional","Zinc loading, electrical contact, surface prep and topcoat compatibility"],
