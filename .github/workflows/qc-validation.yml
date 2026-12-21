@@ -1,0 +1,65 @@
+name: QC calculator validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*.html"
+      - "materials/**"
+      - ".github/workflows/qc-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "*.html"
+      - "materials/**"
+      - ".github/workflows/qc-validation.yml"
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate HTML identifiers, local links and JavaScript syntax
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import re, subprocess, tempfile
+          pages = [Path('index.html'), Path('geometry.html'), Path('surface-area.html'), Path('engineering.html'), Path('materials.html'), Path('materials/index.html')]
+          class Audit(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.ids=[]; self.links=[]; self.scripts=[]; self.in_script=False; self.script_type=''; self.buf=[]
+              def handle_starttag(self, tag, attrs):
+                  a=dict(attrs)
+                  if 'id' in a: self.ids.append(a['id'])
+                  if tag=='a' and 'href' in a: self.links.append(a['href'])
+                  if tag=='script':
+                      self.in_script=True; self.script_type=a.get('type',''); self.buf=[]
+              def handle_data(self, data):
+                  if self.in_script: self.buf.append(data)
+              def handle_endtag(self, tag):
+                  if tag=='script' and self.in_script:
+                      if self.script_type not in ('application/json','application/ld+json','importmap'):
+                          self.scripts.append(''.join(self.buf))
+                      self.in_script=False
+          for page in pages:
+              source=page.read_text(encoding='utf-8')
+              parser=Audit(); parser.feed(source)
+              duplicates=sorted({x for x in parser.ids if parser.ids.count(x)>1})
+              assert not duplicates, f'{page}: duplicate IDs {duplicates}'
+              for href in parser.links:
+                  if href.startswith(('#','http:','https:','mailto:','tel:','javascript:')): 
+                      if href.startswith('#'):
+                          assert href[1:] in parser.ids, f'{page}: missing anchor {href}'
+                      continue
+                  target=(page.parent / href.split('#')[0].split('?')[0]).resolve()
+                  if href.split('#')[0].split('?')[0]:
+                      assert target.exists(), f'{page}: missing local link {href}'
+              for i,js in enumerate(parser.scripts):
+                  if js.strip():
+                      temp=Path(tempfile.gettempdir()) / f'qc-{page.stem}-{i}.js'
+                      temp.write_text(js,encoding='utf-8')
+                      subprocess.run(['node','--check',str(temp)],check=True)
+              print(f'{page}: IDs, links and inline JavaScript OK')
+          PY
