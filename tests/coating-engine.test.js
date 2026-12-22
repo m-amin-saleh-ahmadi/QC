@@ -16,6 +16,6 @@ assert.throws(()=>E.calculate('coverage',{vs:0,dft:100}));
 assert.throws(()=>E.calculate('quantity',{area:100,dft:100,vs:50,loss:100}));
 assert.throws(()=>E.calculate('dew',{temp:20,rh:0,surface:20}));
 assert.throws(()=>E.calculate('salt',{conc:10,vol:0.01,area:0}));
-assert.equal(E.calculators.length,22);
+assert.equal(E.calculators.length,24);
 assert.ok(E.defects.length>=18);
 console.log('Coating engineering engine tests passed: '+E.calculators.length+' calculators, '+E.defects.length+' defect guides.');
