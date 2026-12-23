@@ -9,18 +9,22 @@ This repository is intended for GitHub Pages:
 - Folder: `/(root)`
 - Expected site URL: https://m-amin-saleh-ahmadi.github.io/QC/
 
-## Current pages
-- `index.html` — platform dashboard and 12-module architecture.
-- `geometry.html` — initial client-side geometry and surface-area calculator.
+## Main entry points
+- `index.html` — M.A.S.A. QC dashboard and entry to specialist modules.
+- `coating-lab.html` — coating, blasting, environment and defect-diagnosis calculators.
+- `geometry-components.html` — detailed component geometry and paintable surface take-off.
+- `steel-tables.html` — user-dimensioned steel section properties and standards gateways.
+- `engineering-schematics.html` — equations, engineering schematics, workflows and calculation governance.
+- `engineering.html` — expanded engineering calculator catalogue.
 
 ## Engineering calculation policy
 Calculations run in the user's browser. Inputs are validated and calculations use SI units internally. Each model displays its governing equation and assumptions. Approximate models are explicitly identified; verify all outputs against approved drawings, project specifications and applicable standards before engineering or procurement use.
 
-## Roadmap
-1. Expand geometry library for tanks, piping, structural sections, concrete, timber, masonry and industrial assets.
-2. Add coating, blasting, corrosion and environmental calculators.
-3. Add inspection, ITP, NCR, statistical QC and reporting workflows.
-4. Add local export formats and traceable calculation records.
+## Development priorities
+1. Complete controlled inspection workflows: ITP, hold/witness points, inspection records and acceptance traceability.
+2. Expand NCR, root-cause analysis, corrective/preventive actions and report generation.
+3. Extend statistical QC, sampling plans, control charts and trend analysis.
+4. Add traceable project-level calculation packages and controlled exports.
 
 © M.A.S.A. QC
 
