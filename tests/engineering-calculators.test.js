@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 require('../coating-engine.js');require('../engineering-calculators.js');
 const E=globalThis.MASACoatingEngine;
 const close=(a,b,t=1e-7)=>assert.ok(Math.abs(a-b)<=t,String(a)+' != '+String(b));
-assert.equal(E.calculators.length,45);
+assert.equal(E.calculators.length,49);
 let r=E.calculate('pipearea',{od:0.3,id:0.26,length:12});close(r.external,Math.PI*0.3*12);
 r=E.calculate('tankroofcone',{diameter:20,rise:1});close(r.area,Math.PI*10*Math.hypot(10,1));
 r=E.calculate('mixvs',{va:4,vsa:70,vb:1,vsb:40});close(r.mixedVS,64);
