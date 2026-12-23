@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict');
+require('../coating-engine.js');require('../engineering-calculators.js');
+const E=globalThis.MASACoatingEngine;
+const close=(a,b,t=1e-7)=>assert.ok(Math.abs(a-b)<=t,String(a)+' != '+String(b));
+assert.equal(E.calculators.length,45);
+let r=E.calculate('pipearea',{od:0.3,id:0.26,length:12});close(r.external,Math.PI*0.3*12);
+r=E.calculate('tankroofcone',{diameter:20,rise:1});close(r.area,Math.PI*10*Math.hypot(10,1));
+r=E.calculate('mixvs',{va:4,vsa:70,vb:1,vsb:40});close(r.mixedVS,64);
+r=E.calculate('corrosionrate',{initial:12,final:11.6,years:2});close(r.corrosionRate,0.2);
+r=E.calculate('remaininglife',{actual:9.5,minimum:7,rate:0.25});close(r.remainingLife,10);
+r=E.calculate('adhesionstats',{readings:'7,8,9',minimum:5});close(r.mean,8);assert.equal(r.allMeetMinimum,true);
+r=E.calculate('dftuniformity',{readings:'400,500,600',min:350,max:650});assert.equal(r.allWithinLimits,true);close(r.range,200);
+r=E.calculate('repairpaint',{area:10,dft:200,vs:50,loss:25});close(r.required,5);
+assert.throws(()=>E.calculate('pipearea',{od:0.2,id:0.25,length:5}));
+assert.throws(()=>E.calculate('remaininglife',{actual:6,minimum:7,rate:0.2}));
+console.log('Engineering extension tests passed: '+E.calculators.length+' calculators.');
