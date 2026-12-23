@@ -7,7 +7,8 @@ let r=E.section('i',{height:300,flangeWidth:150,webThickness:8,flangeThickness:1
 close(r.area_mm2,5808);close(r.Ix_mm4,(150*300**3-(150-8)*(300-24)**3)/12);close(r.mass_kg_m,5808e-6*7850);
 r=E.section('rhs',{width:150,height:100,thickness:6});close(r.area_mm2,150*100-138*88);
 r=E.section('chs',{od:114.3,thickness:6});close(r.area_mm2,Math.PI*(114.3**2-102.3**2)/4);
-r=E.section('angle',{legA:100,legB:75,thickness:8});assert.ok(r.area_mm2>0&&r.Ix_mm4>0&&r.Iy_mm4>0);
+r=E.section('angle',{legA:100,legB:75,thickness:8});assert.ok(r.area_mm2>0&&r.Ix_mm4>0&&r.Iy_mm4>0&&r.Imajor_mm4>=r.Iminor_mm4);
+r=E.section('hexbar',{af:30});close(r.area_mm2,Math.sqrt(3)*30*30/2);close(r.Imajor_mm4,r.Iminor_mm4);
 r=E.calculate('surfacePlate',{width:2000,length:1000,thickness:10});close(r.all_faces_m2,4.06);close(r.mass_kg,157);
 r=E.calculate('pipeSurface',{od:100,thickness:5,length:10});close(r.external_area_m2,Math.PI);close(r.internal_capacity_l,Math.PI*90**2/4*10/1000);close(r.mass_kg,Math.PI*(100**2-90**2)/4*10/1e6*7850);
 r=E.calculate('flange',{od:300,id:100,thickness:25});close(r.total_all_surfaces_m2,(2*Math.PI*(300**2-100**2)/4+Math.PI*400*25)/1e6);
