@@ -23,3 +23,20 @@ Calculations run in the user's browser. Inputs are validated and calculations us
 4. Add local export formats and traceable calculation records.
 
 © M.A.S.A. QC
+
+## Expanded engineering suite
+
+- `coating-engine.js` — original 24 paint, environment, preparation, inspection and cost calculators plus 18 coating-defect diagnostic guides.
+- `engineering-calculators.js` — 25 additional engineering calculators for common geometry, tank/pipe surface area, theoretical mass, mixed volume solids, paint loss factors, abrasive balance, nozzle wear, corrosion screening, repair quantity, DFT and adhesion statistics.
+- `coating-lab.html` — bilingual interactive calculator and defect-diagnosis interface.
+- `engineering-schematics.html` — engineering formula catalogue, geometry schematics, process flowcharts and calculation governance.
+- `tests/engineering-calculators.test.js` — numerical regression tests for the extended calculation library.
+
+Run locally with Node.js:
+```bash
+node tests/coating-engine.test.js
+node tests/engineering-calculators.test.js
+node --check engineering-calculators.js
+```
+
+The current catalogue contains 49 calculators and 18 defect guides. This is a growing engineering library, not a claim that every possible equipment geometry, coating chemistry or code-specific assessment has been implemented. Each result remains conditional on validated inputs, the approved project specification, product data and the governing standard edition.
