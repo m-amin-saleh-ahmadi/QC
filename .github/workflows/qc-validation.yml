@@ -26,13 +26,17 @@ jobs:
           node-version: 20
       - name: Validate calculator numerical regressions
         run: node tests/coating-engine.test.js
+      - name: Validate expanded engineering calculator regressions
+        run: node tests/engineering-calculators.test.js
+      - name: Validate JavaScript module syntax
+        run: node --check engineering-calculators.js
       - name: Validate HTML identifiers, local links and JavaScript syntax
         run: |
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
           import subprocess, tempfile
-          pages = [Path('index.html'), Path('geometry.html'), Path('surface-area.html'), Path('engineering.html'), Path('coating-lab.html'), Path('geometry-coating.html'), Path('materials.html'), Path('materials/index.html')]
+          pages = [Path('index.html'), Path('geometry.html'), Path('surface-area.html'), Path('engineering.html'), Path('coating-lab.html'), Path('geometry-coating.html'), Path('materials.html'), Path('materials/index.html'), Path('engineering-schematics.html')]
           class Audit(HTMLParser):
               def __init__(self):
                   super().__init__(); self.ids=[]; self.links=[]; self.scripts=[]; self.in_script=False; self.script_type=''; self.buf=[]
