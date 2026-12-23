@@ -40,3 +40,13 @@ node --check engineering-calculators.js
 ```
 
 The current catalogue contains 49 calculators and 18 defect guides. This is a growing engineering library, not a claim that every possible equipment geometry, coating chemistry or code-specific assessment has been implemented. Each result remains conditional on validated inputs, the approved project specification, product data and the governing standard edition.
+
+
+## Steel geometry and multidisciplinary engineering subsystem
+
+- `steel-engine.js` — section property calculations for I/H, channel, angle, tee, RHS/SHS, CHS, round, hexagonal, plate and rectangular sections; 25 geometry, structural, mechanical, civil and architectural calculators.
+- `steel-tables.html` — section-property interface, common material references, standards and links to licensed Key to Steel / Stahlschlüssel data.
+- `geometry-components.html` — plate, pipe, tank shell, elbow, flange, reducer, box, sphere, spherical cap, annular plate and washer take-off tools.
+- `tests/steel-engine.test.js` — numerical regression checks for section properties, surface take-off, pressure, beam deflection, shaft torsion and mass.
+
+The section-property engine computes from user-entered dimensions; it does not silently assign a standard designation to a user-defined geometry. Standard section dimensions and material properties must be sourced from the exact applicable standard edition, manufacturer data or licensed database. Key to Steel / Stahlschlüssel is linked as an external licensed reference; its proprietary database is not copied into this repository.

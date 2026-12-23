@@ -28,6 +28,10 @@ jobs:
         run: node tests/coating-engine.test.js
       - name: Validate expanded engineering calculator regressions
         run: node tests/engineering-calculators.test.js
+      - name: Validate steel geometry and engineering regressions
+        run: node tests/steel-engine.test.js
+      - name: Validate steel engine syntax
+        run: node --check steel-engine.js
       - name: Validate JavaScript module syntax
         run: node --check engineering-calculators.js
       - name: Validate HTML identifiers, local links and JavaScript syntax
