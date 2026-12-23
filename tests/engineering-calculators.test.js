@@ -6,6 +6,8 @@ const close=(a,b,t=1e-7)=>assert.ok(Math.abs(a-b)<=t,String(a)+' != '+String(b))
 assert.equal(E.calculators.length,49);
 let r=E.calculate('pipearea',{od:0.3,id:0.26,length:12});close(r.external,Math.PI*0.3*12);
 r=E.calculate('tankroofcone',{diameter:20,rise:1});close(r.area,Math.PI*10*Math.hypot(10,1));
+r=E.calculate('frustumarea',{r1:1,r2:2,height:2});close(r.lateralArea,Math.PI*3*Math.hypot(2,1));
+r=E.calculate('abrasivebalance',{issued:1000,recovered:700,reject:200});close(r.unaccounted,100);
 r=E.calculate('mixvs',{va:4,vsa:70,vb:1,vsb:40});close(r.mixedVS,64);
 r=E.calculate('corrosionrate',{initial:12,final:11.6,years:2});close(r.corrosionRate,0.2);
 r=E.calculate('remaininglife',{actual:9.5,minimum:7,rate:0.25});close(r.remainingLife,10);
