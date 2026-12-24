@@ -73,3 +73,18 @@ a{transition:color .18s ease,opacity .18s ease}button,.btn,[role=button]{transit
 .masa-footer-bottom{padding-top:18px!important}
 @media(max-width:1050px){.masa-footer-inner{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:620px){.masa-footer::before{min-height:132px;margin-bottom:18px;border-radius:16px;background-position:center}.masa-footer-inner{grid-template-columns:1fr!important}.masa-footer .masa-social-links{grid-template-columns:1fr}.masa-footer-inner>section{padding:13px}}
+
+
+/* QC — precision engineering editorial interface */
+body{font-family:Inter,"DM Sans",system-ui,sans-serif;line-height:1.68}
+:where(.hero,.top,.card,.panel,.tool-card,.metric-card){border-radius:17px}
+:where(.hero){position:relative;isolation:isolate;border:1px solid rgba(85,213,199,.28);box-shadow:0 24px 70px rgba(0,0,0,.22)}
+:where(.sectionhead,.section-head){margin-top:clamp(32px,4vw,56px)}
+:where(.card,.panel,.tool-card,.metric-card){box-shadow:0 14px 38px rgba(0,0,0,.17);transition:transform .2s,border-color .2s,box-shadow .2s}
+:where(.card,.tool-card):hover{transform:translateY(-3px);border-color:rgba(85,213,199,.62)}
+:where(.grid,.form-grid,.tool-grid){gap:clamp(12px,1.5vw,20px)}
+:where(button,.btn,a[role=button]){min-height:42px}
+:where(input,select,textarea){min-height:42px}
+:where(table){border-collapse:separate;border-spacing:0}
+:where(pre,.formula,code){max-width:100%;overflow-x:auto}
+@media(max-width:700px){.wrap{padding-inline:16px!important}.hero{padding:38px 0 28px!important}.sectionhead{align-items:flex-start;flex-direction:column}.foot{flex-direction:column}}
