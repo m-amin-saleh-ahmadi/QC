@@ -1,0 +1,34 @@
+name: QC engineering regression validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qc-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  numerical-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Syntax checks
+        run: |
+          node --check coating-engine.js
+          node --check engineering-calculators.js
+          node --check steel-engine.js
+      - name: Numerical regression suite
+        run: |
+          node tests/coating-engine.test.js
+          node tests/engineering-calculators.test.js
+          node tests/steel-engine.test.js
