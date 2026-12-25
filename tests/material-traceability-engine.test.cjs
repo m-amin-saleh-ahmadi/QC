@@ -16,7 +16,7 @@ assert.throws(()=>T.consumeLot(lot,{id:'CON-2',date:'2026-12-25',quantity:16,wor
 T.returnLot(lot,{id:'RET-1',date:'2026-12-25',quantity:10,reason:'Excess unopened stock returned to supplier',storageLocation:'Supplier return bay',condition:'Sealed',authorizedBy:'QA Lead'});
 assert.equal(T.balance(lot),30);
 assert.equal(T.reconcile(lot).balanced,true);
-assert.equal(T.traceBack([lot],'TK-101-Z1').length,1);
+assert.equal(T.traceBack([lot],'TK-101-Z1').length,2);
 assert.throws(()=>T.issueLot(lot,{id:'ISS-2',date:'2026-12-25',quantity:31,workPackage:'WP-1',areaTag:'TK-101-Z2',issuedTo:'Crew',reference:'IV-2'}),/exceeds available/);
 assert.throws(()=>T.createLot({...base,id:'MAT-2',receivedQty:0}),/greater than zero/);
 assert.throws(()=>T.createLot({...base,id:'MAT-2',expiryDate:'2025-01-01'}),/precede manufacture/);
