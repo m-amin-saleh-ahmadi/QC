@@ -31,6 +31,15 @@ Calculations run in the user's browser. Inputs are validated and calculations us
 
 The sampling calculator estimates the number of independent opportunities required to detect at least one defect at a specified defect probability and confidence. It is not an ISO 2859-1 / ANSI/ASQ Z1.4 acceptance-sampling table and does not generate Ac/Re values. I-MR capability indices are preliminary and require a stable, representative process and an appropriate distribution model. Browser-local records are not a controlled QMS repository or encrypted backup.
 
+## Material assurance and batch / lot traceability
+
+- `material-traceability.html` — local-first material register and workflow for batch/lot/heat/serial identification, quarantine, incoming inspection, certificate references, authorized release, stock issue, actual consumption, supplier return/disposal, quantity reconciliation, mix/kit genealogy and forward/backward asset trace.
+- `material-traceability-engine.js` — testable release gates, quantity controls, transaction validation, mix-component identity checks and trace queries.
+- `tests/material-traceability-engine.test.cjs` — regression tests for quarantine/release, expired-lot blocking, issue/consume limits, supplier return, reconciliation, traceability and CSV formula-injection protection.
+- `docs/MATERIAL_TRACEABILITY_PROCEDURE.md` — systematic material-control procedure, role matrix, receipt and inspection workflow, material-specific requirements for coatings/hardeners/thinners, abrasives, steel/heat numbers, rebar, concrete, welding consumables, cables and instruments, storage/FEFO, issue/consumption, NCR disposition, audit drills and record retention.
+
+The tool records one distinct manufacturer/product/batch identity per lot and links stock transactions to work packages and exact area/asset tags. Plural-component coating kits retain separate Part A/Part B and additive batch identities. The generic software release gate is an administrative completeness check, not a universal technical acceptance criterion. Certificate authenticity, project-specific limits, document-control approval, physical segregation, signatures and multi-user audit trail remain governed by the approved project QMS. Browser-local storage is a prototype record store, not a validated enterprise QMS.
+
 © M.A.S.A. QC
 
 ## Expanded engineering suite
