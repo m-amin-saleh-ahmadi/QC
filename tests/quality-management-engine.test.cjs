@@ -18,7 +18,7 @@ assert.throws(()=>Q.detectionSampleSize({defectRatePercent:0,confidencePercent:9
 r=Q.imr({values:[10,11,9,10,10,11,9,10]});
 assert.equal(r.count,8);assert.ok(r.withinProcessSigmaEstimate>0);assert.equal(r.xChart.points.length,8);assert.equal(r.mrChart.points.length,7);
 assert.throws(()=>Q.imr({values:[1]}),/At least two/);
-assert.throws(()=>Q.imr({values:'1,,2'}),/Observation is required/);
+assert.throws(()=>Q.imr({values:'1,abc,2'}),/finite number/);
 assert.throws(()=>Q.imr({values:[1,2],lsl:5,usl:4}),/LSL/);
 r=Q.validateITP([{id:'1',activity:'Surface prep',reference:'ITP-01',acceptance:'Project spec §4',pointType:'hold',responsible:'QC',record:'Inspection report'}]);
 assert.equal(r.length,1);assert.equal(r[0].pointType,'hold');
