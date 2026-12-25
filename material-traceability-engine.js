@@ -16,7 +16,7 @@
   }
   function assessLot(lot,approval){
     if(!lot||!lot.id)throw new Error('Material lot not found.');
-    if(lot.status==='rejected'||lot.status==='expired')throw new Error('Rejected or expired lots cannot be released.');
+    if(lot.status!=='quarantine'&&lot.status!=='under inspection')throw new Error('Only quarantined or under-inspection lots can be released.');
     if(lot.expiryDate&&lot.expiryDate<required(approval.assessmentDate,'Assessment date'))throw new Error('Material is expired; release blocked.');
     const checks={documentReview:lot.documentReview==='pass',technicalReview:lot.technicalReview==='pass',visualInspection:lot.visualInspection==='pass',labelVerified:lot.labelVerified==='yes',packagingVerified:lot.packagingVerified==='yes',certificateReference:!!(lot.cofcNumber||lot.coaNumber||lot.mtcNumber||lot.certificateRefs)};
     const failed=Object.keys(checks).filter(k=>!checks[k]);
@@ -36,6 +36,7 @@
     lot.issuedQty=Number((lot.issuedQty+qty).toFixed(6));lot.transactions.push(tx);return tx;
   }
   function consumeLot(lot,input){
+    if(lot.expiryDate&&lot.expiryDate<required(input.date,'Consumption date'))throw new Error('Expired lot; consumption blocked.');
     const qty=num(input.quantity,'Consumption quantity');
     const issued=lot.transactions.filter(t=>t.type==='issue').reduce((s,t)=>s+t.quantity,0);
     const consumed=lot.transactions.filter(t=>t.type==='consume').reduce((s,t)=>s+t.quantity,0);
@@ -62,7 +63,7 @@
   }
   function validateKit(components){
     if(!Array.isArray(components)||components.length<2)throw new Error('A multi-component kit must reference at least two component lots.');
-    const roles=new Set();return components.map(c=>{const role=required(c.role,'Kit component role').toLowerCase();if(roles.has(role))throw new Error('Duplicate kit component role: '+role);roles.add(role);return {role,materialRecordId:required(c.materialRecordId,'Component material record ID'),batchLot:required(c.batchLot,'Component batch / lot'),quantity:num(c.quantity,'Component quantity'),unit:required(c.unit,'Component unit')};});
+    const roles=new Set();return components.map(c=>{const role=required(c.role,'Kit component role').toLowerCase();if(roles.has(role))throw new Error('Duplicate kit component role: '+role);roles.add(role);const quantity=num(c.quantity,'Component quantity');if(quantity<=0)throw new Error('Component quantity must be greater than zero.');return {role,materialRecordId:required(c.materialRecordId,'Component material record ID'),batchLot:required(c.batchLot,'Component batch / lot'),quantity,unit:required(c.unit,'Component unit')};});
   }
   function csv(rows){const safe=v=>{let s=String(v??'');if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};return rows.map(r=>r.map(safe).join(',')).join('\r\n');}
   root.MASAMaterialTraceability={MATERIAL_TYPES,STATES,createLot,assessLot,balance,issueLot,consumeLot,returnLot,reconcile,traceBack,validateKit,csv};
