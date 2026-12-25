@@ -57,3 +57,13 @@ The current catalogue contains 49 calculators and 18 defect guides. This is a gr
 - `tests/steel-engine.test.js` — numerical regression checks for section properties, surface take-off, pressure, beam deflection, shaft torsion and mass.
 
 The section-property engine computes from user-entered dimensions; it does not silently assign a standard designation to a user-defined geometry. Standard section dimensions and material properties must be sourced from the exact applicable standard edition, manufacturer data or licensed database. Key to Steel / Stahlschlüssel is linked as an external licensed reference; its proprietary database is not copied into this repository.
+
+
+## Multidisciplinary QC field toolkit
+
+- `quality-control.html` — browser-based QC workbench for concrete, reinforcement, steel fabrication, welding, cutting and NDT.
+- `quality-control-engine.js` — SI-first transparent calculation engine: concrete volume/order allowance, water–cement ratio, cement requirement, concrete compressive strength and sample statistics, aggregate moisture correction, rebar mass/lap allowance, plate mass, welding heat input, weld consumable estimate, bolt torque estimate, cutting kerf loss, NDT examination extent, thin-wall pipe hoop-stress screening and hydrotest pressure multiplier.
+- `quality-control-library.html` — official standards gateways, open-source engineering software, research datasets and licensing guidance.
+- `tests/quality-control-engine.test.cjs` — numerical regression tests for the new calculations.
+
+The toolkit supplements, and does not replace, the existing coating, blasting, geometry, steel-section, material decision and defect-diagnosis engines. It intentionally links to publisher-controlled standards instead of redistributing copyrighted standards. External software is linked rather than copied unless its license explicitly permits redistribution. Verify all formulas, coefficients, material properties, procedures and acceptance criteria against the approved project documents and the applicable standard edition before field use.
