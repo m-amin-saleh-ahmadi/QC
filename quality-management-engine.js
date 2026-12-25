@@ -1,7 +1,7 @@
 'use strict';
 (function(root){
   const D2=1.128,D3=0,D4=3.267;
-const raw=Array.isArray(input.values)?input.values:String(input.values||'').split(/[,\\s;]+/);const x=raw.map(v=>String(v).trim()).filter(v=>v!=='').map(v=>finite(v,'Observation'));
+  const finite=(v,n)=>{const x=Number(v);if(!Number.isFinite(x))throw new Error(n+' must be a finite number.');return x;};
   const text=(v,n)=>{const s=String(v??'').trim();if(!s)throw new Error(n+' is required.');return s;};
   function inspect(input){
     const value=finite(input.value,'Measured value');
@@ -32,7 +32,8 @@ const raw=Array.isArray(input.values)?input.values:String(input.values||'').spli
     return {sampleSize:n,defectRatePercent:p,confidencePercent:c,assumption:'Independent Bernoulli opportunities; constant defect probability; perfect detection; sampling with replacement approximation. This is a detection-planning estimate, not an ISO 2859 / ANSI Z1.4 acceptance-sampling plan.'};
   }
   function imr(input){
-    const x=(Array.isArray(input.values)?input.values:String(input.values||'').split(/[,\s;]+/)).map((v)=>finite(v,'Observation')).filter((v)=>Number.isFinite(v));
+    const raw=Array.isArray(input.values)?input.values:String(input.values||'').split(/[,\s;]+/);
+    const x=raw.map(v=>String(v).trim()).filter(v=>v!=='').map(v=>finite(v,'Observation'));
     if(x.length<2)throw new Error('At least two sequential observations are required.');
     const mean=x.reduce((a,b)=>a+b,0)/x.length;
     const mr=x.slice(1).map((v,i)=>Math.abs(v-x[i]));
