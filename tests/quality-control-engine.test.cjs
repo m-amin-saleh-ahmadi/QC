@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+require('../quality-control-engine.js');
+const E=globalThis.MASAQualityEngine;
+let r=E.calculate('concreteVolume',{length:10,width:2,thickness:.25,waste:5});
+assert.equal(r.net_m3,5);assert.equal(r.order_m3,5.25);
+r=E.calculate('concreteWaterCement',{water:180,cement:360});assert.equal(r.water_cement_ratio,.5);
+r=E.calculate('rebarMass',{diameter:16,length:12,quantity:10,lap:0});assert.ok(Math.abs(r.total_mass_kg-189.6296296)<1e-6);
+r=E.calculate('steelPlateMass',{length:2,width:1,thickness:10,density:7850});assert.equal(r.mass_kg,157);
+r=E.calculate('weldHeatInput',{voltage:24,current:180,speed:180,efficiency:.8});assert.ok(Math.abs(r.heat_input_kj_mm-1.152)<1e-10);
+r=E.calculate('weldConsumable',{area:40,length:5000,density:7850,efficiency:.65});assert.ok(Math.abs(r.consumable_kg-2.415384615)<1e-8);
+r=E.calculate('boltTorque',{preload:80,diameter:20,factor:.2});assert.equal(r.torque_nm,320);
+r=E.calculate('cuttingKerf',{kerf:2,thickness:12,length:10,density:7850});assert.equal(r.kerf_loss_volume_m3,.00024);assert.equal(r.estimated_mass_loss_kg,1.884);
+r=E.calculate('ndtExtent',{total:120,inspected:30});assert.equal(r.extent_percent,25);
+r=E.calculate('concreteCement',{water:180,ratio:.45,volume:1});assert.equal(r.cement_kg,400);
+assert.throws(()=>E.calculate('ndtExtent',{total:10,inspected:11}),/cannot exceed/);
+assert.throws(()=>E.calculate('weldHeatInput',{voltage:24,current:180,speed:0,efficiency:.8}),/positive/);
+console.log('QC multidisciplinary calculation regressions: 12 assertions passed.');
