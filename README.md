@@ -11,6 +11,7 @@ This repository is intended for GitHub Pages:
 
 ## Main entry points
 - `index.html` — M.A.S.A. QC dashboard and entry to specialist modules.
+- `fractal-qms.html` — recursive project-to-evidence architecture, parent–child data contract, repeatable quality lifecycle, module navigation, roll-up KPIs and governance boundaries.
 - `coating-lab.html` — coating, blasting, environment and defect-diagnosis calculators.
 - `materials/advanced-mcda.html` and `materials/advanced-mcda.js` — advanced coating-system, lining and abrasive selection workspace with mandatory technical gates, TOPSIS, PROMETHEE II, VIKOR, ELECTRE III screening, MULTIMOORA, Pareto fronts, weight-sensitivity analysis, per-criterion preference/veto thresholds, live OpenAlex/Crossref scholarly metadata search, multi-layer primer/intermediate/topcoat DFT/WFT and procurement schedule, coating material quantities and abrasive demand calculations.
 - `tests/advanced-mcda.test.cjs` — numerical regression checks for the advanced decision engine.
