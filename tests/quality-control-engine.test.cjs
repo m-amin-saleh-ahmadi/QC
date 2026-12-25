@@ -14,5 +14,5 @@ r=E.calculate('cuttingKerf',{kerf:2,thickness:12,length:10,density:7850});assert
 r=E.calculate('ndtExtent',{total:120,inspected:30});assert.equal(r.extent_percent,25);
 r=E.calculate('concreteCement',{water:180,ratio:.45,volume:1});assert.equal(r.cement_kg,400);
 assert.throws(()=>E.calculate('ndtExtent',{total:10,inspected:11}),/cannot exceed/);
-assert.throws(()=>E.calculate('weldHeatInput',{voltage:24,current:180,speed:0,efficiency:.8}),/positive/);
+assert.throws(()=>E.calculate('weldHeatInput',{voltage:24,current:180,speed:0,efficiency:.8}),/positive/);\nr=E.calculate('concreteStrength',{load:650,diameter:150});assert.ok(Math.abs(r.compressive_strength_mpa-36.775)<.01);\nr=E.calculate('concreteStrengthStats',{x1:32,x2:34,x3:33});assert.equal(r.mean_mpa,33);assert.equal(r.sample_standard_deviation_mpa,1);\nr=E.calculate('aggregateMoisture',{dryMass:1000,moisture:5,absorption:1,water:180});assert.equal(r.wet_aggregate_batch_kg,1050);assert.equal(r.corrected_added_water_kg,140);\nr=E.calculate('pipeHoopStress',{pressure:2,diameter:500,thickness:10});assert.equal(r.hoop_stress_mpa,50);\nr=E.calculate('hydrotestPressure',{design:1.6,factor:1.5});assert.equal(r.test_pressure_mpa,2.4000000000000004);
 console.log('QC multidisciplinary calculation regressions: 12 assertions passed.');
