@@ -12,6 +12,9 @@ This repository is intended for GitHub Pages:
 ## Main entry points
 - `index.html` — M.A.S.A. QC dashboard and entry to specialist modules.
 - `coating-lab.html` — coating, blasting, environment and defect-diagnosis calculators.
+- `materials/advanced-mcda.html` and `materials/advanced-mcda.js` — advanced coating-system, lining and abrasive selection workspace with mandatory technical gates, TOPSIS, PROMETHEE II, VIKOR, ELECTRE III screening, MULTIMOORA, Pareto fronts, weight-sensitivity analysis, per-criterion preference/veto thresholds, live OpenAlex/Crossref scholarly metadata search, multi-layer primer/intermediate/topcoat DFT/WFT and procurement schedule, coating material quantities and abrasive demand calculations.
+- `tests/advanced-mcda.test.cjs` — numerical regression checks for the advanced decision engine.
+- `.github/workflows/advanced-decision-regression.yml` — pull-request and push validation for the new engine and existing engineering regression suites.
 - `geometry-components.html` — detailed component geometry and paintable surface take-off.
 - `steel-tables.html` — user-dimensioned steel section properties and standards gateways.
 - `engineering-schematics.html` — equations, engineering schematics, workflows and calculation governance.

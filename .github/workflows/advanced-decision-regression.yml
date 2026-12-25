@@ -1,0 +1,50 @@
+name: Advanced coating decision regression
+on:
+  push:
+    branches: [main, feat/integrated-coating-mcda-engine]
+    paths:
+      - 'materials/advanced-mcda.js'
+      - 'materials/advanced-mcda.html'
+      - 'tests/advanced-mcda.test.cjs'
+      - '.github/workflows/advanced-decision-regression.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'materials/advanced-mcda.js'
+      - 'materials/advanced-mcda.html'
+      - 'tests/advanced-mcda.test.cjs'
+      - '.github/workflows/advanced-decision-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qc-advanced-decision-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check decision engine syntax
+        run: node --check materials/advanced-mcda.js
+      - name: Parse embedded browser JavaScript
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('materials/advanced-mcda.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+          if (!scripts.length) throw new Error('No inline browser script found.');
+          scripts.forEach((match, index) => new vm.Script(match[1], { filename: 'materials/advanced-mcda.html:inline-' + (index + 1) }));
+          console.log('Embedded browser JavaScript syntax: PASS (' + scripts.length + ' inline script(s)).');
+          NODE
+      - name: Run numerical regression tests
+        run: node tests/advanced-mcda.test.cjs
+      - name: Check existing engineering regression suites
+        run: |
+          node tests/coating-engine.test.js
+          node tests/engineering-calculators.test.js
+          node tests/steel-engine.test.js
