@@ -23,11 +23,13 @@ This repository is intended for GitHub Pages:
 ## Engineering calculation policy
 Calculations run in the user's browser. Inputs are validated and calculations use SI units internally. Each model displays its governing equation and assumptions. Approximate models are explicitly identified; verify all outputs against approved drawings, project specifications and applicable standards before engineering or procurement use.
 
-## Development priorities
-1. Complete controlled inspection workflows: ITP, hold/witness points, inspection records and acceptance traceability.
-2. Expand NCR, root-cause analysis, corrective/preventive actions and report generation.
-3. Extend statistical QC, sampling plans, control charts and trend analysis.
-4. Add traceable project-level calculation packages and controlled exports.
+## Quality management workbench
+
+- `quality-management.html` — offline-first ITP planner, inspection/test record evaluation against user-entered project limits, NCR/CAPA closure gates, I-MR statistical process monitoring, detection-probability sample-size estimate, local browser save and JSON/CSV export/import.
+- `quality-management-engine.js` — testable calculation and workflow rules. Hold-point release is not inferred from a passing measurement; NCR closure requires documented containment, root cause, corrective action, effectiveness evidence, verification and explicit authorization.
+- `tests/quality-management-engine.test.cjs` — regression tests for acceptance evaluation, hold-point release, NCR closure, I-MR statistics, detection sample sizing, ITP validation and CSV formula-injection protection.
+
+The sampling calculator estimates the number of independent opportunities required to detect at least one defect at a specified defect probability and confidence. It is not an ISO 2859-1 / ANSI/ASQ Z1.4 acceptance-sampling table and does not generate Ac/Re values. I-MR capability indices are preliminary and require a stable, representative process and an appropriate distribution model. Browser-local records are not a controlled QMS repository or encrypted backup.
 
 © M.A.S.A. QC
 
