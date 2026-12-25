@@ -5,7 +5,7 @@ const T=globalThis.MASAMaterialTraceability;
 const base={id:'MAT-001',materialType:'coating',description:'Epoxy coating base',manufacturer:'Maker A',productCode:'EP-400',batchLot:'B-2026-01',supplier:'Supplier X',purchaseOrder:'PO-100',deliveryNote:'DN-9',manufactureDate:'2026-01-01',expiryDate:'2027-01-01',receivedDate:'2026-12-01',receivedQty:100,unit:'L',storageLocation:'WH-A/R1',projectSpec:'SPEC-COAT Rev 2',cofcNumber:'COC-1',documentReview:'pass',technicalReview:'pass',visualInspection:'pass',labelVerified:'yes',packagingVerified:'yes'};
 const lot=T.createLot(base);
 assert.equal(lot.status,'quarantine');
-assert.throws(()=>T.assessLot(lot,{assessmentDate:'2026-12-25',approvedBy:'QA',reportNo:'MIR-1',authorized:false}),/authorized/);
+assert.throws(()=>T.assessLot(lot,{assessmentDate:'2026-12-25',approvedBy:'QA',reportNo:'MIR-1',authorized:false}),/[Aa]uthorized/);
 T.assessLot(lot,{assessmentDate:'2026-12-25',approvedBy:'QA Lead',reportNo:'MIR-1',authorized:true});
 assert.equal(lot.status,'released');assert.equal(T.balance(lot),100);
 T.issueLot(lot,{id:'ISS-1',date:'2026-12-25',quantity:60,workPackage:'WP-1',areaTag:'TK-101-Z1',issuedTo:'Crew A',reference:'IV-1'});
