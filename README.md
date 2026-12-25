@@ -11,6 +11,7 @@ This repository is intended for GitHub Pages:
 
 ## Main entry points
 - `index.html` — M.A.S.A. QC dashboard and entry to specialist modules.
+- `fractal-qms.html` — recursive project-to-evidence architecture, parent–child data contract, repeatable quality lifecycle, module navigation, roll-up KPIs and governance boundaries.
 - `coating-lab.html` — coating, blasting, environment and defect-diagnosis calculators.
 - `materials/advanced-mcda.html` and `materials/advanced-mcda.js` — advanced coating-system, lining and abrasive selection workspace with mandatory technical gates, TOPSIS, PROMETHEE II, VIKOR, ELECTRE III screening, MULTIMOORA, Pareto fronts, weight-sensitivity analysis, per-criterion preference/veto thresholds, live OpenAlex/Crossref scholarly metadata search, multi-layer primer/intermediate/topcoat DFT/WFT and procurement schedule, coating material quantities and abrasive demand calculations.
 - `tests/advanced-mcda.test.cjs` — numerical regression checks for the advanced decision engine.
@@ -23,11 +24,22 @@ This repository is intended for GitHub Pages:
 ## Engineering calculation policy
 Calculations run in the user's browser. Inputs are validated and calculations use SI units internally. Each model displays its governing equation and assumptions. Approximate models are explicitly identified; verify all outputs against approved drawings, project specifications and applicable standards before engineering or procurement use.
 
-## Development priorities
-1. Complete controlled inspection workflows: ITP, hold/witness points, inspection records and acceptance traceability.
-2. Expand NCR, root-cause analysis, corrective/preventive actions and report generation.
-3. Extend statistical QC, sampling plans, control charts and trend analysis.
-4. Add traceable project-level calculation packages and controlled exports.
+## Quality management workbench
+
+- `quality-management.html` — offline-first ITP planner, inspection/test record evaluation against user-entered project limits, NCR/CAPA closure gates, I-MR statistical process monitoring, detection-probability sample-size estimate, local browser save and JSON/CSV export/import.
+- `quality-management-engine.js` — testable calculation and workflow rules. Hold-point release is not inferred from a passing measurement; NCR closure requires documented containment, root cause, corrective action, effectiveness evidence, verification and explicit authorization.
+- `tests/quality-management-engine.test.cjs` — regression tests for acceptance evaluation, hold-point release, NCR closure, I-MR statistics, detection sample sizing, ITP validation and CSV formula-injection protection.
+
+The sampling calculator estimates the number of independent opportunities required to detect at least one defect at a specified defect probability and confidence. It is not an ISO 2859-1 / ANSI/ASQ Z1.4 acceptance-sampling table and does not generate Ac/Re values. I-MR capability indices are preliminary and require a stable, representative process and an appropriate distribution model. Browser-local records are not a controlled QMS repository or encrypted backup.
+
+## Material assurance and batch / lot traceability
+
+- `material-traceability.html` — local-first material register and workflow for batch/lot/heat/serial identification, quarantine, incoming inspection, certificate references, authorized release, stock issue, actual consumption, supplier return/disposal, quantity reconciliation, mix/kit genealogy and forward/backward asset trace.
+- `material-traceability-engine.js` — testable release gates, quantity controls, transaction validation, mix-component identity checks and trace queries.
+- `tests/material-traceability-engine.test.cjs` — regression tests for quarantine/release, expired-lot blocking, issue/consume limits, supplier return, reconciliation, traceability and CSV formula-injection protection.
+- `docs/MATERIAL_TRACEABILITY_PROCEDURE.md` — systematic material-control procedure, role matrix, receipt and inspection workflow, material-specific requirements for coatings/hardeners/thinners, abrasives, steel/heat numbers, rebar, concrete, welding consumables, cables and instruments, storage/FEFO, issue/consumption, NCR disposition, audit drills and record retention.
+
+The tool records one distinct manufacturer/product/batch identity per lot and links stock transactions to work packages and exact area/asset tags. Plural-component coating kits retain separate Part A/Part B and additive batch identities. The generic software release gate is an administrative completeness check, not a universal technical acceptance criterion. Certificate authenticity, project-specific limits, document-control approval, physical segregation, signatures and multi-user audit trail remain governed by the approved project QMS. Browser-local storage is a prototype record store, not a validated enterprise QMS.
 
 © M.A.S.A. QC
 
