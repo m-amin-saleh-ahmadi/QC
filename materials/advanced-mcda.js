@@ -4,9 +4,9 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function validate(problem){
  if(!problem||!Array.isArray(problem.alternatives)||problem.alternatives.length<2)throw Error("At least two alternatives are required.");
  if(!Array.isArray(problem.criteria)||problem.criteria.length<2)throw Error("At least two criteria are required.");
- const names=new Set();problem.criteria.forEach(c=>{if(!c.id||names.has(c.id))throw Error("Criterion IDs must be unique.");names.add(c.id);if(!["benefit","cost"].includes(c.type))throw Error("Criterion "+c.id+" must be benefit or cost.");if(!(finite(c.weight,"Weight")>0))throw Error("Criterion weights must be positive.");});
+ const names=new Set();problem.criteria.forEach(c=>{if(!c.id||names.has(c.id))throw Error("Criterion IDs must be unique.");names.add(c.id);if(!String(c.name||"").trim())throw Error("Criterion names cannot be blank.");if(!["benefit","cost"].includes(c.type))throw Error("Criterion "+c.id+" must be benefit or cost.");if(!(finite(c.weight,"Weight")>0))throw Error("Criterion weights must be positive.");});
  const sum=problem.criteria.reduce((s,c)=>s+c.weight,0);if(!(sum>0))throw Error("Weights must sum to a positive value.");
- const ids=new Set();problem.alternatives.forEach(a=>{if(!a.id||ids.has(a.id))throw Error("Alternative IDs must be unique.");ids.add(a.id);problem.criteria.forEach(c=>{const v=finite(a.values[c.id],"Value "+a.id+"/"+c.id);if(c.type==="cost"&&v<0)throw Error("Cost criteria cannot be negative.");});});
+ const ids=new Set();problem.alternatives.forEach(a=>{if(!a.id||ids.has(a.id))throw Error("Alternative IDs must be unique.");ids.add(a.id);problem.criteria.forEach(c=>{const v=finite(a.values[c.id],"Value "+a.id+"/"+c.id);if(v<0)throw Error("Decision matrix values must be non-negative; transform signed indicators explicitly before ranking.");});});
  return {criteria:problem.criteria.map(c=>({...c,weight:c.weight/sum})),alternatives:problem.alternatives.map(a=>({...a,values:{...a.values}}))};
 }
 const pref=(d,q,p)=>d<=q?0:d>=p?1:(d-q)/(p-q);
