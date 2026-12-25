@@ -17,11 +17,13 @@ T.returnLot(lot,{id:'RET-1',date:'2026-12-25',quantity:10,reason:'Excess unopene
 assert.equal(T.balance(lot),30);
 assert.equal(T.reconcile(lot).balanced,true);
 assert.equal(T.traceBack([lot],'TK-101-Z1').length,2);
+assert.throws(()=>T.assessLot(lot,{assessmentDate:'2026-12-25',approvedBy:'QA',reportNo:'MIR-2',authorized:true}),/Only quarantined/);
 assert.throws(()=>T.issueLot(lot,{id:'ISS-2',date:'2026-12-25',quantity:31,workPackage:'WP-1',areaTag:'TK-101-Z2',issuedTo:'Crew',reference:'IV-2'}),/exceeds available/);
 assert.throws(()=>T.createLot({...base,id:'MAT-2',receivedQty:0}),/greater than zero/);
 assert.throws(()=>T.createLot({...base,id:'MAT-2',expiryDate:'2025-01-01'}),/precede manufacture/);
 assert.throws(()=>T.assessLot(T.createLot({...base,id:'MAT-3',expiryDate:'2026-01-01'}),{assessmentDate:'2026-12-25',approvedBy:'QA',reportNo:'MIR',authorized:true}),/expired/);
 assert.throws(()=>T.validateKit([{role:'A',materialRecordId:'M1',batchLot:'A1',quantity:1,unit:'L'}]),/at least two/);
 assert.throws(()=>T.validateKit([{role:'A',materialRecordId:'M1',batchLot:'A1',quantity:1,unit:'L'},{role:'A',materialRecordId:'M2',batchLot:'B1',quantity:1,unit:'L'}]),/Duplicate/);
+assert.throws(()=>T.validateKit([{role:'A',materialRecordId:'M1',batchLot:'A1',quantity:0,unit:'L'},{role:'B',materialRecordId:'M2',batchLot:'B1',quantity:1,unit:'L'}]),/greater than zero/);
 assert.match(T.csv([['=HYPERLINK("x")']]),/^"'=/);
-console.log('Material traceability regression: 16 assertions passed.');
+console.log('Material traceability regression: 18 assertions passed.');
