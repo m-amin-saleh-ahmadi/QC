@@ -20,7 +20,7 @@ for(const method of ['TOPSIS','PROMETHEE_II','VIKOR','ELECTRE_III','MULTIMOORA']
 assert.equal(result.paretoFronts[0].includes('unknown'),false);
 const c=D.coatingMath({area:100,dft:200,volumeSolids:50,lossPct:20,coats:2});
 assert.equal(c.theoreticalL,80);assert.equal(c.orderL,100);assert.equal(c.wft,400);
-const a=D.abrasiveMath({area:100,rate:15,reservePct:10});assert.equal(a.netKg,1500);assert.equal(a.orderKg,1650);
+const a=D.abrasiveMath({area:100,rate:15,reservePct:10});assert.equal(a.netKg,1500);assert.ok(Math.abs(a.orderKg-1650)<1e-9);
 assert.throws(()=>D.analyze({criteria,alternatives:[alternatives[0],alternatives[3]]}),/At least two alternatives/);
 assert.throws(()=>D.coatingMath({area:100,dft:200,volumeSolids:0}),/positive/);
 assert.throws(()=>D.abrasiveMath({area:-1,rate:2}),/positive/);
