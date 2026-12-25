@@ -23,4 +23,5 @@
 <footer class="foot">M.A.S.A. QC · GitHub Pages · Browser-based engineering workspace · Existing specialist engines retained</footer></main>
 <script>
 (()=>{const q=document.getElementById('search'),cards=[...document.querySelectorAll('.card')],buttons=[...document.querySelectorAll('[data-filter]')],count=document.getElementById('count');let filter='all';function apply(){const term=q.value.trim().toLowerCase();let n=0;cards.forEach(c=>{const ok=(filter==='all'||c.dataset.cat===filter)&&(!term||(c.innerText+' '+c.dataset.search).toLowerCase().includes(term));c.classList.toggle('hidden',!ok);if(ok)n++});count.textContent=n+' modules shown'}q.addEventListener('input',apply);buttons.forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;buttons.forEach(x=>x.classList.toggle('active',x===b));apply()}));apply()})();
-</script></body></html>
+</script><script src="https://m-amin-saleh-ahmadi.github.io/assets/js/masa-global-footer.js" defer></script>
+</body></html>
