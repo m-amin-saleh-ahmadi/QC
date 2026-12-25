@@ -1,7 +1,7 @@
 'use strict';
 (function(root){
   const D2=1.128,D3=0,D4=3.267;
-  const finite=(v,n)=>{const x=Number(v);if(!Number.isFinite(x))throw new Error(n+' must be a finite number.');return x;};
+const raw=Array.isArray(input.values)?input.values:String(input.values||'').split(/[,\\s;]+/);const x=raw.map(v=>String(v).trim()).filter(v=>v!=='').map(v=>finite(v,'Observation'));
   const text=(v,n)=>{const s=String(v??'').trim();if(!s)throw new Error(n+' is required.');return s;};
   function inspect(input){
     const value=finite(input.value,'Measured value');
