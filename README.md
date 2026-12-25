@@ -62,7 +62,7 @@ The section-property engine computes from user-entered dimensions; it does not s
 ## Multidisciplinary QC field toolkit
 
 - `quality-control.html` — browser-based QC workbench for concrete, reinforcement, steel fabrication, welding, cutting and NDT.
-- `quality-control-engine.js` — SI-first transparent calculation engine: concrete volume/order allowance, water–cement ratio, cement requirement, rebar mass/lap allowance, plate mass, welding heat input, weld consumable estimate, bolt torque estimate, cutting kerf loss and NDT examination extent.
+- `quality-control-engine.js` — SI-first transparent calculation engine: concrete volume/order allowance, water–cement ratio, cement requirement, concrete compressive strength and sample statistics, aggregate moisture correction, rebar mass/lap allowance, plate mass, welding heat input, weld consumable estimate, bolt torque estimate, cutting kerf loss, NDT examination extent, thin-wall pipe hoop-stress screening and hydrotest pressure multiplier.
 - `quality-control-library.html` — official standards gateways, open-source engineering software, research datasets and licensing guidance.
 - `tests/quality-control-engine.test.cjs` — numerical regression tests for the new calculations.
 
