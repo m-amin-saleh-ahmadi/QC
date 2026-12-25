@@ -32,6 +32,10 @@ jobs:
         run: node tests/coating-science-lab.test.js
       - name: Validate quality management workflows and statistical calculations
         run: node tests/quality-management-engine.test.cjs
+      - name: Validate material batch traceability and stock genealogy
+        run: node tests/material-traceability-engine.test.cjs
+      - name: Validate material traceability engine syntax
+        run: node --check material-traceability-engine.js
       - name: Validate steel geometry and engineering regressions
         run: node tests/steel-engine.test.js
       - name: Validate steel engine syntax
@@ -44,7 +48,7 @@ jobs:
           from html.parser import HTMLParser
           from pathlib import Path
           import subprocess, tempfile
-          pages = [Path('index.html'), Path('geometry.html'), Path('surface-area.html'), Path('engineering.html'), Path('coating-lab.html'), Path('geometry-coating.html'), Path('materials.html'), Path('materials/index.html'), Path('engineering-schematics.html'), Path('steel-tables.html'), Path('geometry-components.html'), Path('coating-science-lab.html'), Path('quality-control.html'), Path('quality-control-library.html'), Path('quality-management.html')]
+          pages = [Path('index.html'), Path('geometry.html'), Path('surface-area.html'), Path('engineering.html'), Path('coating-lab.html'), Path('geometry-coating.html'), Path('materials.html'), Path('materials/index.html'), Path('engineering-schematics.html'), Path('steel-tables.html'), Path('geometry-components.html'), Path('coating-science-lab.html'), Path('quality-control.html'), Path('quality-control-library.html'), Path('quality-management.html'), Path('material-traceability.html')]
           class Audit(HTMLParser):
               def __init__(self):
                   super().__init__(); self.ids=[]; self.links=[]; self.scripts=[]; self.in_script=False; self.script_type=''; self.buf=[]
