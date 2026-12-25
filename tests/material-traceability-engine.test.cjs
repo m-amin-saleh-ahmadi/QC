@@ -26,4 +26,4 @@ assert.throws(()=>T.validateKit([{role:'A',materialRecordId:'M1',batchLot:'A1',q
 assert.throws(()=>T.validateKit([{role:'A',materialRecordId:'M1',batchLot:'A1',quantity:1,unit:'L'},{role:'A',materialRecordId:'M2',batchLot:'B1',quantity:1,unit:'L'}]),/Duplicate/);
 assert.throws(()=>T.validateKit([{role:'A',materialRecordId:'M1',batchLot:'A1',quantity:0,unit:'L'},{role:'B',materialRecordId:'M2',batchLot:'B1',quantity:1,unit:'L'}]),/greater than zero/);
 assert.match(T.csv([['=HYPERLINK("x")']]),/^"'=/);
-console.log('Material traceability regression: 18 assertions passed.');
+console.log('Material traceability regression: 19 assertions passed.');
