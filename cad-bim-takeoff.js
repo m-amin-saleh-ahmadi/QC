@@ -88,3 +88,55 @@ function coatingEstimate(area,opts){const dft=Number(opts.dft_um),vs=Number(opts
 const api={meshMetrics,parseOBJ,parseSTL,parseDXF,parseIFC,parseSTEP,parseCSV,parseFile,summarize,coatingEstimate};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;root.MASACADTakeoff=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
+if(typeof document!=='undefined'){
+ const byId=id=>document.getElementById(id),state={records:[],files:[],lang:'en',lastEstimate:null};
+ const fmt=(n,d=3)=>Number.isFinite(n)?n.toLocaleString(undefined,{maximumFractionDigits:d}):'—';
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const dict={
+ 'CAD / BIM Geometry Take-off':'برداشت هندسی CAD / BIM','Local-browser geometry import, surface-area reconciliation and coating quantity estimation.':'ورود هندسه در مرورگر، تطبیق مساحت سطوح و برآورد مقدار پوشش.',
+ '1 · Import a geometry file':'۱ · ورود فایل هندسی','Files are processed locally in this browser session. They are not uploaded to a server or saved to an account.':'فایل‌ها فقط در همین نشست مرورگر پردازش می‌شوند و به سرور ارسال یا در حساب ذخیره نمی‌شوند.',
+ 'Select one or more files':'یک یا چند فایل انتخاب کنید','DXF · IFC4 tessellated · STEP tessellated subset · OBJ · STL · triangle CSV':'DXF · هندسه مش‌بندی‌شده IFC4 · زیرمجموعه مش‌بندی‌شده STEP · OBJ · STL · CSV مثلث‌ها',
+ 'Model coordinate unit (applied to DXF / OBJ / STL / STEP / CSV)':'واحد مختصات مدل (برای DXF / OBJ / STL / STEP / CSV)','Metres (m)':'متر (m)','Millimetres (mm)':'میلی‌متر (mm)','Inches (in)':'اینچ (in)','Feet (ft)':'فوت (ft)',
+ 'Default coating scope classification':'طبقه‌بندی پیش‌فرض دامنه پوشش','Unclassified — confirm scope':'طبقه‌بندی‌نشده — نیازمند تأیید','External surface':'سطح خارجی','Internal surface':'سطح داخلی','Both / total exposed':'هر دو / کل سطح در معرض','Exclude from coating':'خارج از دامنه پوشش',
+ 'No model imported.':'هنوز مدلی وارد نشده است.','2 · Geometry summary':'۲ · خلاصه هندسه','Imported area (m²)':'مساحت واردشده (مترمربع)','Mesh groups / models':'گروه‌های مش / مدل‌ها','Triangles / faces':'مثلث‌ها / وجوه','Closed-mesh volume (m³)':'حجم مش بسته (مترمکعب)','Import a file to populate this register.':'برای تکمیل این جدول یک فایل وارد کنید.',
+ 'Model / layer':'مدل / لایه','Source':'منبع','Area (m²)':'مساحت (مترمربع)','Mesh / entities':'مش / موجودیت‌ها','Topology / scope':'توپولوژی / دامنه','Coating classification':'طبقه‌بندی پوشش',
+ '3 · Coating quantity estimate':'۳ · برآورد مقدار پوشش','Select only confirmed paintable surface groups. Imported surface area is not automatically assumed to be paintable area.':'فقط گروه‌های سطحیِ تأییدشده برای رنگ‌آمیزی را انتخاب کنید. مساحت واردشده خودکار به‌عنوان سطح قابل‌رنگ‌آمیزی فرض نمی‌شود.',
+ 'Target DFT per coat (µm)':'DFT هدف هر لایه (میکرون)','Volume solids (%)':'درصد حجمی جامد','Transfer efficiency (%)':'راندمان انتقال رنگ (%)','Additional allowance / loss (%)':'درصد پرت / افزوده','Number of coats':'تعداد لایه‌ها',
+ 'Calculate selected paint area & litres':'محاسبه سطح انتخابی و لیتر رنگ','Selected paint area (m²)':'سطح انتخابی رنگ (مترمربع)','Theoretical litres':'حجم تئوری رنگ (لیتر)','After transfer-efficiency adjustment (L)':'پس از اعمال راندمان انتقال (لیتر)','Procurement estimate (L)':'برآورد خرید (لیتر)','No estimate calculated.':'هنوز برآوردی محاسبه نشده است.',
+ '4 · Export and engineering controls':'۴ · خروجی و کنترل‌های مهندسی','Export take-off CSV':'خروجی CSV برداشت مقادیر','Export geometry report JSON':'خروجی JSON گزارش هندسه','Clear session':'پاک‌سازی نشست',
+ 'Model fidelity and engineering limitations.':'وفاداری مدل و محدودیت‌های مهندسی.','QC Home ↗':'صفحه اصلی QC ↗','Parametric Surface Engine ↗':'موتور پارامتریک سطوح ↗',
+ 'Unclassified':'طبقه‌بندی‌نشده','Open mesh':'مش باز','Closed mesh':'مش بسته','Boundary edges':'لبه‌های مرزی','Non-manifold edges':'لبه‌های نامنظم'
+ };
+ const reverse=Object.fromEntries(Object.entries(dict).map(([a,b])=>[b,a]));
+ function applyLanguage(lang){state.lang=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';document.body.style.textAlign=lang==='fa'?'right':'left';const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){const raw=n.nodeValue.trim();if(!raw||n.parentElement.closest('script,style,.formula,input,textarea'))continue;const val=lang==='fa'?dict[raw]:reverse[raw];if(val)n.nodeValue=n.nodeValue.replace(raw,val);}byId('lang').textContent=lang==='fa'?'English':'فارسی';}
+ function scopeOptions(value){return [['unclassified','Unclassified'],['external','External surface'],['internal','Internal surface'],['both','Both / total exposed'],['excluded','Exclude from coating']].map(([v,l])=>'<option value="'+v+'" '+(v===value?'selected':'')+'>'+(state.lang==='fa'?(dict[l]||l):l)+'</option>').join('');}
+ function render(){
+  const rows=byId('rows');if(!state.records.length){rows.innerHTML='<tr><td colspan="6" class="muted">Import a file to populate this register.</td></tr>';byId('estimate').disabled=byId('csv').disabled=byId('json').disabled=true;return;}
+  rows.innerHTML=state.records.map((r,i)=>'<tr><td><label><input type="checkbox" data-include="'+i+'" '+(r.include?'checked':'')+' style="width:auto;margin-right:6px">'+esc(r.name)+'</label><div class="muted">'+esc(r.layer||'')+'</div></td><td>'+esc(r.source)+'</td><td>'+fmt(r.area_m2,4)+'</td><td>'+r.count+'</td><td>'+esc(r.topology||'2D / planar')+'</td><td><select data-scope="'+i+'" aria-label="Coating scope for '+esc(r.name)+'">'+scopeOptions(r.scope)+'</select></td></tr>').join('');
+  const total=state.records.reduce((s,r)=>s+r.area_m2,0),tris=state.records.reduce((s,r)=>s+(r.triangles||0),0),closed=state.records.filter(r=>Number.isFinite(r.volume_m3)).reduce((s,r)=>s+r.volume_m3,0);
+  byId('area').textContent=fmt(total,4);byId('models').textContent=state.records.length;byId('triangles').textContent=tris.toLocaleString();byId('volume').textContent=closed?fmt(closed,5):'—';
+  byId('estimate').disabled=byId('csv').disabled=byId('json').disabled=false;
+  rows.querySelectorAll('[data-include]').forEach(el=>el.addEventListener('change',()=>{state.records[+el.dataset.include].include=el.checked;}));
+  rows.querySelectorAll('[data-scope]').forEach(el=>el.addEventListener('change',()=>{state.records[+el.dataset.scope].scope=el.value;}));
+ }
+ function addParsed(file,parsed,scale){
+  if(parsed.dxf){for(const layer of parsed.dxf.layers){state.records.push({name:file.name+' · '+layer.layer,layer:layer.layer,source:'DXF layer',area_m2:layer.area_drawing_units2*scale*scale,count:layer.entity_count,triangles:0,topology:'2D / DXF entities',scope:byId('scopeDefault').value,include:true,details:layer});}}
+  for(const mesh of parsed.meshes||[]){const m=MASACADTakeoff.meshMetrics(mesh.vertices,mesh.faces,scale);state.records.push({name:file.name+' · '+mesh.name,layer:mesh.layer||'',source:mesh.source,area_m2:m.area_m2,count:m.triangle_count,triangles:m.triangle_count,topology:m.closed_mesh?'Closed mesh · '+m.orientation:'Open mesh · '+m.boundary_edges+' boundary edges',scope:byId('scopeDefault').value,include:true,details:m,volume_m3:m.absolute_volume_m3});}
+  state.files.push({name:file.name,format:parsed.format,scale,parsed});
+ }
+ async function loadFiles(fileList){
+  const files=[...fileList];if(!files.length)return;byId('status').textContent='Reading '+files.length+' file(s)…';
+  for(const file of files){try{const ext=file.name.split('.').pop().toLowerCase();const data=ext==='stl'?await file.arrayBuffer():await file.text();const parsed=MASACADTakeoff.parseFile(file.name,data);addParsed(file,parsed,Number(byId('units').value));}catch(e){byId('status').textContent+='\\n'+file.name+': '+e.message;}}
+  const warn=[];for(const f of state.files){if(f.format==='IFC')warn.push('IFC: only IfcTriangulatedFaceSet entities are evaluated.');if(f.format==='STEP')warn.push('STEP: only tessellated COORDINATES_LIST / TRIANGULATED_FACE_SET entities are evaluated.');if(f.format==='DXF')warn.push('DXF: closed LWPOLYLINE bulges are chord-approximated; 3D solids are not expanded.');}
+  byId('warnings').textContent=[...new Set(warn)].join(' ');byId('status').textContent='Imported '+state.files.length+' file(s). Verify coordinate units, geometry revision and coating scope before using the take-off.';render();
+ }
+ function estimate(){
+  try{const selected=state.records.filter(r=>r.include&&r.scope!=='excluded'),area=selected.reduce((s,r)=>s+r.area_m2,0);if(!selected.length)throw new Error('Select at least one group and confirm its coating scope.');const r=MASACADTakeoff.coatingEstimate(area,{dft_um:+byId('dft').value,volume_solids_pct:+byId('vs').value,transfer_efficiency_pct:+byId('eff').value,loss_pct:+byId('loss').value,coats:+byId('coats').value});state.lastEstimate={area_m2:area,...r,selected:selected.map(x=>x.name)};byId('selectedArea').textContent=fmt(area,4);byId('theoretical').textContent=fmt(r.theoretical_l,3);byId('spray').textContent=fmt(r.after_transfer_l,3);byId('order').textContent=fmt(r.procurement_l,3);byId('estimateNote').textContent=r.assumptions;byId('estimateNote').className='muted';}catch(e){byId('estimateNote').textContent=e.message;byId('estimateNote').className='error';}
+ }
+ function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+ function csvExport(){const head=['model','layer','source','area_m2','element_count','triangle_count','topology','coating_scope','included'];const lines=[head.join(',')];for(const r of state.records){const vals=[r.name,r.layer,r.source,r.area_m2,r.count,r.triangles,r.topology,r.scope,r.include];lines.push(vals.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(','));}download('qc-cad-bim-takeoff.csv','\\ufeff'+lines.join('\\r\\n'),'text/csv;charset=utf-8');}
+ function jsonExport(){download('qc-cad-bim-takeoff.json',JSON.stringify({created_at:new Date().toISOString(),files:state.files.map(f=>({name:f.name,format:f.format,unit_scale_to_m:f.scale})),records:state.records,coating_estimate:state.lastEstimate},null,2),'application/json');}
+ byId('files').addEventListener('change',e=>loadFiles(e.target.files));byId('estimate').addEventListener('click',estimate);byId('csv').addEventListener('click',csvExport);byId('json').addEventListener('click',jsonExport);byId('reset').addEventListener('click',()=>{state.records=[];state.files=[];state.lastEstimate=null;byId('files').value='';byId('status').textContent='No model imported.';byId('warnings').textContent='';['area','volume','selectedArea','theoretical','spray','order'].forEach(id=>byId(id).textContent='—');byId('models').textContent=byId('triangles').textContent='0';byId('estimateNote').textContent='No estimate calculated.';render();});
+ byId('lang').addEventListener('click',()=>{applyLanguage(state.lang==='en'?'fa':'en');render();});
+ render();
+}
