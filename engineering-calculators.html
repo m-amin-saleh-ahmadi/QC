@@ -22,17 +22,119 @@ a{color:#9edbd8}footer{border-top:1px solid var(--line);margin-top:24px}
 </style></head>
 <body><button id="qc-lang-toggle" type="button" aria-label="Switch language" style="position:fixed;top:14px;right:14px;z-index:20;padding:9px 13px;border:1px solid #69c5c0;border-radius:9px;background:#121e30;color:#e8f0fa;font-weight:700;cursor:pointer">فارسی</button><header><div class="eyebrow">M.A.S.A. Engineering Intelligence · Scientific workbench</div>
 <h1>M.A.S.A. QC · Coatings & Inspection Engineering</h1><p>Surface preparation · coating application · inspection · steel geometry</p>
-<div class="toolbar"><input id="search" type="search" placeholder="Search calculators by name or ID…" aria-label="Search calculators"><span class="meta">12 interactive calculators · SI-first inputs where applicable</span></div>
+<div class="toolbar"><input id="search" type="search" placeholder="Search calculators by name or ID…" aria-label="Search calculators"><span class="meta">22 interactive calculators · SI-first inputs where applicable</span></div>
 <div class="notice"><strong>Engineering-use notice.</strong> These are transparent screening and educational calculations, not a substitute for project-specific code checks, calibrated models, certified inspection, peer review or approval by the responsible professional. Confirm units, assumptions, boundary conditions and current jurisdictional requirements.</div>
 </header><main><section class="grid" id="grid" aria-live="polite"></section>
-<section class="card" style="margin-top:20px"><h2>Methodology, standards & technical references</h2><p>Use the current adopted edition and verify licensing/availability. A standard's citation here does not imply full implementation of every clause.</p><ul><li><a href="https://www.ampp.org/standards/sc-05-surface-preparation" target="_blank" rel="noopener">AMPP SC 05 — Surface preparation, abrasive media, soluble salts and profile</a></li><li><a href="https://committee.iso.org/standard/59523.html" target="_blank" rel="noopener">ISO 19840 — DFT measurement and acceptance on rough surfaces</a></li><li><a href="https://store.astm.org/d7091-21.html" target="_blank" rel="noopener">ASTM D7091 — Nondestructive dry-film thickness measurement</a></li><li><a href="https://www.ampp.org/standards" target="_blank" rel="noopener">AMPP Standards & Publications catalogue</a></li></ul>
+<section class="card" style="margin-top:20px"><h2>Methodology, standards & technical references</h2><p>Use the current adopted edition and verify licensing/availability. A standard's citation here does not imply full implementation of every clause.</p><ul><li><a href="https://www.ampp.org/standards/sc-05-surface-preparation" target="_blank" rel="noopener">AMPP SC 05 — Surface preparation, abrasive media, soluble salts and profile</a></li><li><a href="https://committee.iso.org/standard/59523.html" target="_blank" rel="noopener">ISO 19840 — DFT measurement and acceptance on rough surfaces</a></li><li><a href="https://store.astm.org/d7091-21.html" target="_blank" rel="noopener">ASTM D7091 — Nondestructive dry-film thickness measurement</a></li><li><a href="https://www.ampp.org/standards" target="_blank" rel="noopener">AMPP Standards & Publications catalogue</a></li><li><a href="https://www.itl.nist.gov/div898/handbook/pmc/pmc.htm" target="_blank" rel="noopener">NIST/SEMATECH Engineering Statistics Handbook — SPC, control charts & capability</a></li><li><a href="https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm" target="_blank" rel="noopener">NIST — Process capability indices (Cp, Cpk)</a></li><li><a href="https://www.aiag.org/training-and-resources/manuals/details/MSA-4" target="_blank" rel="noopener">AIAG MSA-4 — Measurement Systems Analysis</a></li><li><a href="https://www.iso.org/standard/58061.html" target="_blank" rel="noopener">ISO 8502-4 — Guidance on estimation of condensation risk</a></li><li><a href="https://doi.org/10.1016/j.jcp.2018.10.045" target="_blank" rel="noopener">Raissi, Perdikaris & Karniadakis (2019), Physics-informed neural networks, Journal of Computational Physics</a></li><li><a href="https://www.nature.com/articles/s42254-021-00314-5" target="_blank" rel="noopener">Karniadakis et al. (2021), Physics-informed machine learning, Nature Reviews Physics</a></li></ul>
 <p class="meta">Calculation engine: deterministic client-side methods. Each result displays its equation and limitations. No user inputs are transmitted to a server.</p></section></main>
 <footer><p>© 2026 · M.A.S.A. QC · Coatings & Inspection Engineering · <a href="index.html">Return to site home</a></p></footer>
 <script src="assets/js/advanced-lab-engine.js"></script>
 <script>
 "use strict";
-const calculators=[{"id":"paint","title":"Practical coating volume estimate","fields":[["area","Coated area (m²)",500],["dft","Target DFT (µm)",400],["vs","Volume solids (%)",80],["te","Transfer efficiency (%)",70]]},{"id":"wft","title":"Wet-film thickness from target DFT","fields":[["dft","Target DFT (µm)",400],["vs","Volume solids (%)",80]]},{"id":"dewpoint","title":"Atmospheric dew-point temperature","fields":[["temp","Air temperature (°C)",25],["rh","Relative humidity (%)",70]]},{"id":"salt","title":"Soluble-salt surface loading","fields":[["conc","Extract concentration (mg/L)",5],["volume","Extraction volume (L)",0.015],["area","Test area (m²)",0.001]]},{"id":"abrasive","title":"Abrasive material quantity","fields":[["area","Blast area (m²)",100],["rate","Abrasive consumption (kg/m²)",20]]},{"id":"concrete","title":"Rectangular concrete volume","fields":[["L","Length (m)",10],["b","Width (m)",0.3],["h","Depth (m)",0.5]]},{"id":"rebar","title":"Approximate reinforcing-bar mass per metre","fields":[["d","Nominal bar diameter (mm)",16]]},{"id":"beam","title":"Simply supported beam maximum moment","fields":[["w","Uniform load (kN/m)",10],["L","Span (m)",6]]},{"id":"deflection","title":"Simply supported beam maximum deflection","fields":[["w","Uniform load (kN/m)",5],["L","Span (m)",5],["E","Elastic modulus (kN/m²)",200000000],["I","Second moment of area (m⁴)",0.00008]]},{"id":"ci","title":"Mean and 95% confidence interval","fields":[["mean","Sample mean",10],["sd","Standard deviation",2],["n","Sample size n",30]]},{"id":"cv","title":"Coefficient of variation","fields":[["mean","Mean",10],["sd","Standard deviation",2]]},{"id":"npv","title":"Net present value and benefit–cost ratio","fields":[["cost","Initial cost",100000],["benefit","Annual benefit",25000],["rate","Discount rate (%)",8],["years","Analysis period (years)",10]]}];
+const calculators=[
+{"id":"paint","title":"Practical coating volume & procurement estimate","fields":[["area","Coated area (m²)",500],["dft","Target DFT per coat (µm)",200],["coats","Number of coats",2],["vs","Volume solids (%)",80],["te","Transfer efficiency (%)",70],["allowance","Additional roughness / stripe / application allowance (%)",10],["lineLoss","Fixed pot, hose & line loss (L)",3]]},
+{"id":"wft","title":"Wet-film thickness from target DFT","fields":[["dft","Target DFT (µm)",200],["vs","Volume solids (%)",80]]},
+{"id":"dewpoint","title":"Dew point, steel temperature & condensation clearance","fields":[["temp","Air temperature (°C)",25],["rh","Relative humidity (%)",70],["surfaceTemp","Minimum measured steel surface temperature (°C)",22],["clearance","Required clearance above dew point (°C)",3]]},
+{"id":"salt","title":"Soluble-salt surface loading","fields":[["conc","Extract concentration (mg/L)",5],["volume","Extraction volume (L)",0.015],["area","Test area (m²)",0.001]]},
+{"id":"abrasive","title":"Abrasive material quantity","fields":[["area","Blast area (m²)",100],["rate","Abrasive consumption (kg/m²)",20]]},
+{"id":"concrete","title":"Rectangular concrete volume","fields":[["L","Length (m)",10],["b","Width (m)",0.3],["h","Depth (m)",0.5]]},
+{"id":"rebar","title":"Approximate reinforcing-bar mass per metre","fields":[["d","Nominal bar diameter (mm)",16]]},
+{"id":"beam","title":"Simply supported beam maximum moment","fields":[["w","Uniform load (kN/m)",10],["L","Span (m)",6]]},
+{"id":"deflection","title":"Simply supported beam maximum deflection","fields":[["w","Uniform load (kN/m)",5],["L","Span (m)",5],["E","Elastic modulus (kN/m²)",200000000],["I","Second moment of area (m⁴)",0.00008]]},
+{"id":"ci","title":"Mean and 95% confidence interval","fields":[["mean","Sample mean",10],["sd","Standard deviation",2],["n","Sample size n",30]]},
+{"id":"cv","title":"Coefficient of variation","fields":[["mean","Mean",10],["sd","Standard deviation",2]]},
+{"id":"npv","title":"Net present value and benefit–cost ratio","fields":[["cost","Initial cost",100000],["benefit","Annual benefit",25000],["rate","Discount rate (%)",8],["years","Analysis period (years)",10]]},
+{"id":"cpk","title":"Within-process capability Cp / Cpk","fields":[["mean","Process mean",400],["sigma","Within-process standard deviation",25],["usl","Upper specification limit",500],["lsl","Lower specification limit",300]]},
+{"id":"ppk","title":"Overall performance Pp / Ppk","fields":[["mean","Process mean",400],["sigma","Overall standard deviation",30],["usl","Upper specification limit",500],["lsl","Lower specification limit",300]]},
+{"id":"imr","title":"Individuals & moving-range control limits","fields":[["mean","Individuals grand mean",400],["mrbar","Average moving range",18],["n","Number of observations",30]]},
+{"id":"pchart","title":"p-chart for nonconforming fraction","fields":[["defects","Nonconforming units in current sample",4],["n","Current sample size",100],["pbar","Established baseline fraction p̄",0.02]]},
+{"id":"ewma","title":"EWMA process-drift monitor","fields":[["x","Current measured value",420],["zprev","Previous EWMA value",400],["target","Target / centre line",400],["sigma","Baseline process standard deviation",20],["lambda","Smoothing factor λ (0–1)",0.2],["L","Control-limit multiplier L",3],["t","EWMA time index",10]]},
+{"id":"grr","title":"Measurement-system Gage R&R screening","fields":[["repeatSD","Repeatability standard deviation",3],["reprodSD","Reproducibility standard deviation",4],["partSD","Part-to-part standard deviation",20],["tolerance","Total tolerance width",100]]},
+{"id":"dpmo","title":"Defects per million opportunities (DPMO)","fields":[["defects","Observed defects",12],["units","Units inspected",500],["opportunities","Defect opportunities per unit",8]]},
+{"id":"yield","title":"First-pass yield & rolled throughput yield","fields":[["units","Units entering process",1000],["good","Units accepted first pass",940],["stages","Number of process stages",4]]},
+{"id":"pinn-dft","title":"Physics-constrained DFT residual & loss","fields":[["wft","Measured wet-film thickness (µm)",250],["vs","Volume solids (%)",80],["factor","Validated roughness / transfer correction factor",0.95],["observed","Measured dry-film thickness (µm)",185],["uncertainty","Measurement standard uncertainty (µm)",5]]},
+{"id":"pinn-loss","title":"PINN composite data–physics loss","fields":[["dataMSE","Data-fit mean squared error",4],["physicsMSE","Physics-residual mean squared error",9],["lambda","Physics-loss weight λ",0.5],["scale","Physics residual scale",1]]},
+{"id":"cure","title":"Arrhenius temperature-shifted cure kinetics","fields":[["temp","Actual coating temperature (°C)",25],["refTemp","Reference temperature (°C)",25],["activation","Apparent activation energy (kJ/mol)",45],["kref","Reference first-order cure rate (1/hour)",0.08],["time","Cure time (hours)",24]]},
+{"id":"modelmetrics","title":"Physics-guided model prediction error metrics","fields":[["n","Number of validation observations",100],["sse","Sum of squared prediction errors",2500],["sae","Sum of absolute prediction errors",350],["sst","Total sum of squares about observed mean",12000]]}
+];
 const grid=document.getElementById("grid");
+const qcCustomIds=new Set(["paint","dewpoint","cpk","ppk","imr","pchart","ewma","grr","dpmo","yield","pinn-dft","pinn-loss","cure","modelmetrics"]);
+function qcCalculate(id,v){
+ const num=k=>{const x=Number(v[k]);if(!Number.isFinite(x))throw new Error("Invalid numeric input: "+k);return x};
+ const pos=k=>{const x=num(k);if(x<=0)throw new Error(k+" must be greater than zero");return x};
+ const pct=k=>{const x=num(k);if(x<0||x>100)throw new Error(k+" must be between 0 and 100");return x/100};
+ switch(id){
+ case "paint":{
+  const area=pos("area"),dft=pos("dft"),coats=pos("coats"),vs=pct("vs"),te=pct("te"),allow=pct("allowance"),line=num("lineLoss");
+  if(!Number.isInteger(coats)||coats<1||coats>20)throw new Error("Coats must be an integer from 1 to 20");
+  if(vs<=0||te<=0||line<0)throw new Error("Volume solids and transfer efficiency must be >0; line loss cannot be negative");
+  const theoretical=area*dft*coats/(1000*vs),applied=theoretical/te,adjusted=applied*(1+allow),purchase=adjusted+line;
+  return {value:purchase,unit:"L total procurement estimate",formula:"Vtheoretical = A × DFTcoat × N / (1000 × VS); Vapplied = Vtheoretical / TE; Vpurchase = Vapplied × (1 + allowance) + fixed line loss",notes:"The allowance is an explicit combined project allowance for roughness, stripe coats and application losses beyond the transfer-efficiency factor. Avoid double-counting losses. Verify PDS volume solids, actual geometry, stripe-coat scope, pot life, pack sizes and measured consumption.",theoretical,coverage:1000*vs/dft,extra:{applied:applied,adjusted:adjusted,coats:coats}};
+ }
+ case "dewpoint":{
+  const T=num("temp"),rh=pos("rh"),Ts=num("surfaceTemp"),clear=pos("clearance");
+  if(rh>100)throw new Error("RH must be ≤100%");
+  const a=17.62,b=243.12,g=Math.log(rh/100)+a*T/(b+T),dp=b*g/(a-g),delta=Ts-dp,margin=delta-clear;
+  return {value:dp,unit:"°C dew point",formula:"γ = ln(RH/100) + 17.62T/(243.12+T); Td = 243.12γ/(17.62−γ); ΔT = Tsteel,min − Td",notes:"Minimum measured steel temperature is compared with dew point. Screening status: "+(margin>=0?"CLEARANCE MET":"CLEARANCE NOT MET")+". ISO 8502-4 generally recommends ≥3 °C unless otherwise agreed; use the project/PDS criterion and measure the coldest relevant steel surface.",extra:{surfaceDelta:delta,required:clear,margin:margin,status:margin>=0?"PASS":"FAIL"}};
+ }
+ case "cpk":case "ppk":{
+  const mean=num("mean"),sd=pos("sigma"),usl=num("usl"),lsl=num("lsl");
+  if(usl<=lsl)throw new Error("USL must be greater than LSL");
+  const cp=(usl-lsl)/(6*sd),cpu=(usl-mean)/(3*sd),cpl=(mean-lsl)/(3*sd),pk=Math.min(cpu,cpl);
+  return {value:pk,unit:id==="cpk"?"Cpk":"Ppk",formula:id==="cpk"?"Cp=(USL−LSL)/(6σwithin); Cpk=min[(USL−μ)/(3σwithin),(μ−LSL)/(3σwithin)]":"Pp=(USL−LSL)/(6soverall); Ppk=min[(USL−μ)/(3soverall),(μ−LSL)/(3soverall)]",notes:"Spread index: "+(id==="cpk"?"Cp":"Pp")+" = "+cp.toFixed(4)+"; upper index = "+cpu.toFixed(4)+"; lower index = "+cpl.toFixed(4)+". Capability interpretation assumes a stable process and suitable distributional model; Cpk uses within-process sigma, Ppk uses overall sample sigma. Check stability and normality before interpreting.",extra:{spread:cp,upper:cpu,lower:cpl}};
+ }
+ case "imr":{
+  const mean=num("mean"),mr=pos("mrbar"),n=pos("n");if(!Number.isInteger(n)||n<2)throw new Error("At least two sequential observations are required");
+  const sigma=mr/1.128,ucl=mean+3*sigma,lcl=mean-3*sigma,mrucl=3.267*mr;
+  return {value:sigma,unit:"estimated within-process σ",formula:"σ̂ = MR̄/d₂ (d₂=1.128); I-chart limits = x̄ ± 3σ̂; MR UCL = 3.267 MR̄; MR LCL = 0",notes:"Individuals/moving-range chart constants for consecutive pairs. Enter the baseline mean and average absolute moving range from rationally ordered data; control limits are not specification limits.",extra:{ucl:ucl,lcl:lcl,mrbar:mr,mrUcl:mrucl,mrLcl:0,n:n}};
+ }
+ case "pchart":{
+  const defects=num("defects"),n=pos("n"),p0=num("pbar");if(!Number.isInteger(n)||defects<0||defects>n||!Number.isInteger(defects)||p0<0||p0>1)throw new Error("Require integer 0≤defects≤n and baseline p̄ between 0 and 1");
+  const se=Math.sqrt(p0*(1-p0)/n),ucl=Math.min(1,p0+3*se),lcl=Math.max(0,p0-3*se),p=defects/n;
+  return {value:p,unit:"observed nonconforming fraction",formula:"pᵢ = dᵢ/nᵢ; UCL/LCL = p̄ ± 3√[p̄(1−p̄)/nᵢ] (bounded to [0,1])",notes:"Baseline p̄ must come from a stable, comparable reference period. Current point is "+(p>ucl||p<lcl?"OUTSIDE":"INSIDE")+" 3σ limits. Use exact/binomial methods for very small expected counts or extreme proportions.",extra:{ucl:ucl,lcl:lcl,baseline:p0,observed:p}};
+ }
+ case "ewma":{
+  const x=num("x"),z0=num("zprev"),target=num("target"),sd=pos("sigma"),lambda=pos("lambda"),L=pos("L"),t=pos("t");
+  if(lambda>1||!Number.isInteger(t))throw new Error("λ must be ≤1 and time index must be an integer");
+  const z=lambda*x+(1-lambda)*z0,lim=L*sd*Math.sqrt(lambda/(2-lambda)*(1-Math.pow(1-lambda,2*t))),ucl=target+lim,lcl=target-lim;
+  return {value:z,unit:"EWMA statistic",formula:"Zₜ = λXₜ + (1−λ)Zₜ₋₁; limits = μ₀ ± Lσ√{[λ/(2−λ)] [1−(1−λ)²ᵗ]}",notes:"Assumes independent baseline observations with stable σ. Compare Zₜ with time-varying limits; select λ and L based on desired sensitivity and false-alarm performance.",extra:{ucl:ucl,lcl:lcl,halfWidth:lim,signal:z>ucl||z<lcl?"SIGNAL":"WITHIN LIMITS"}};
+ }
+ case "grr":{
+  const rep=pos("repeatSD"),reprod=pos("reprodSD"),part=pos("partSD"),tol=pos("tolerance"),grr=Math.hypot(rep,reprod),total=Math.hypot(grr,part),pctStudy=100*grr/total,pctTol=600*grr/tol,ndc=1.41*part/grr;
+  return {value:pctStudy,unit:"% study variation (GRR / total)",formula:"σGRR=√(σ²repeat+σ²reprod); %Study=100σGRR/√(σ²GRR+σ²part); ndc≈1.41σpart/σGRR",notes:"Screening approximation from supplied variance components, not a full crossed/nested ANOVA Gage R&R. %Tolerance uses 6σGRR / tolerance ×100. Follow AIAG MSA design, operator/part randomization and acceptance rules.",extra:{grr:grr,total:total,pctTolerance:pctTol,ndc:ndc}};
+ }
+ case "dpmo":{
+  const d=num("defects"),u=pos("units"),o=pos("opportunities");if(d<0||d>u*o)throw new Error("Defects must be between zero and total opportunities");
+  const dpmo=1e6*d/(u*o),yieldRate=1-d/(u*o);
+  return {value:dpmo,unit:"defects per million opportunities",formula:"DPMO = defects / (units × opportunities per unit) × 10⁶",notes:"Opportunity definition must be fixed before comparing processes. DPMO is not the same as defective-unit PPM; one unit may contain multiple defects.",extra:{yield:yieldRate*100,totalOpportunities:u*o}};
+ }
+ case "yield":{
+  const units=pos("units"),good=num("good"),stages=pos("stages");if(good<0||good>units||!Number.isInteger(stages))throw new Error("Require 0≤good≤units and integer stages");
+  const fpy=good/units,rtpy=Math.pow(fpy,stages);
+  return {value:fpy*100,unit:"% first-pass yield",formula:"FPY = first-pass accepted units / input units; illustrative RTY = FPYⁿ for n identical independent stages",notes:"RTY assumes identical, independent stage yields; use actual stage-specific yields for a real process.",extra:{rty:rtpy*100,defectRate:(1-fpy)*100}};
+ }
+ case "pinn-dft":{
+  const wft=pos("wft"),vs=pct("vs"),factor=pos("factor"),obs=pos("observed"),u=pos("uncertainty"),pred=wft*vs*factor,res=obs-pred,z=res/u,loss=z*z;
+  return {value:pred,unit:"physics-predicted DFT (µm)",formula:"DFTphysics = WFT × VSfraction × kroughness; residual r = DFTmeasured − DFTphysics; normalized physics loss = (r/u)²",notes:"Single-point physics-consistency diagnostic, not a trained PINN. kroughness must be empirically validated for the substrate/profile/application system. Measurement uncertainty should include relevant gauge and sampling uncertainty.",extra:{residual:res,normalizedResidual:z,physicsLoss:loss,relativeError:100*res/pred}};
+ }
+ case "pinn-loss":{
+  const data=pos("dataMSE",true),phys=pos("physicsMSE",true),lambda=pos("lambda",true),scale=pos("scale");if(lambda>1)throw new Error("Physics weight λ must be between 0 and 1");
+  const weighted=lambda*phys/(scale*scale),total=(1-lambda)*data+weighted;
+  return {value:total,unit:"composite PINN objective",formula:"Ltotal = (1−λ)Ldata + λ(Lphysics / s²)",notes:"Loss aggregation diagnostic only; it does not train a neural network. Data and physics terms must be dimensionless or consistently normalized; tune λ and s using validation data and sensitivity analysis.",extra:{dataTerm:(1-lambda)*data,physicsTerm:weighted,lambda:lambda}};
+ }
+ case "cure":{
+  const T=num("temp")+273.15,Tr=num("refTemp")+273.15,E=pos("activation")*1000,kref=pos("kref"),time=pos("time"),R=8.314462618;
+  if(T<=0||Tr<=0)throw new Error("Absolute temperatures must be positive");
+  const ratio=Math.exp(-E/R*(1/T-1/Tr)),k=kref*ratio,alpha=1-Math.exp(-k*time);
+  return {value:alpha*100,unit:"estimated conversion (%)",formula:"k(T)=kref exp[−Ea/R(1/T−1/Tref)]; α(t)=1−exp[−k(T)t]",notes:"Illustrative first-order Arrhenius cure model. Ea, kref and reference temperature must be fitted to the actual coating system using supplier data or DSC/rheology experiments; not a substitute for the product cure schedule.",extra:{rate:k,rateRatio:ratio,remaining:100*(1-alpha)}};
+ }
+ case "modelmetrics":{
+  const n=pos("n"),sse=num("sse"),sae=num("sae"),sst=pos("sst");if(!Number.isInteger(n)||sse<0||sae<0)throw new Error("n must be integer; SSE and SAE cannot be negative");
+  return {value:Math.sqrt(sse/n),unit:"RMSE (same units as target)",formula:"RMSE=√(SSE/n); MAE=SAE/n; R²=1−SSE/SST",notes:"Use a held-out, representative validation set. R² can be negative when predictions are worse than the observed-mean baseline; metrics alone do not establish physical consistency.",extra:{mae:sae/n,r2:1-sse/sst,n:n}};
+ }
+ default: throw new Error("Unsupported QC calculation");
+ }
+}
 function render(list){
  grid.innerHTML="";
  list.forEach(c=>{
@@ -52,7 +154,7 @@ function render(list){
    e.preventDefault();try{
     if(!window.MASALabEngine)throw new Error("Calculation engine could not be loaded.");
     const values=Object.fromEntries(new FormData(form).entries());
-    const r=window.MASALabEngine.calculate(c.id,values);
+    const r=qcCustomIds.has(c.id)?qcCalculate(c.id,values):window.MASALabEngine.calculate(c.id,values);
     result.replaceChildren();
     const v=document.createElement("div");v.className="value";
     const main=Number(r.value);v.textContent=(Number.isFinite(main)?main.toLocaleString(undefined,{maximumFractionDigits:6}):String(r.value))+" "+(r.unit||"");
@@ -62,6 +164,7 @@ function render(list){
     if(r.lower!==undefined&&r.upper!==undefined){const ci=document.createElement("p");ci.className="meta";ci.textContent="95% interval: "+r.lower.toFixed(5)+" to "+r.upper.toFixed(5);result.append(ci);}
     if(r.theoretical!==undefined){const t=document.createElement("p");t.className="meta";t.textContent="Theoretical volume: "+r.theoretical.toFixed(3)+" L · Theoretical coverage: "+r.coverage.toFixed(2)+" m²/L";result.append(t);}
     if(r.benefitCostRatio!==undefined&&r.benefitCostRatio!==null){const b=document.createElement("p");b.className="meta";b.textContent="Present-value benefit/cost ratio: "+r.benefitCostRatio.toFixed(4);result.append(b);}
+    if(r.extra){const ex=document.createElement("p");ex.className="meta";ex.textContent=Object.entries(r.extra).map(([k,val])=>k+": "+(typeof val==="number"?val.toFixed(4):val)).join(" · ");result.append(ex);}
    }catch(err){result.textContent=err.message;result.classList.add("error");}
   });
   card.append(h,title,form);grid.append(card);
@@ -74,6 +177,73 @@ document.getElementById("search").addEventListener("input",e=>{
 </script><script>
 (()=>{"use strict";
 const dict={
+"Practical coating volume & procurement estimate":"برآورد حجم عملیاتی و خرید رنگ",
+"Target DFT per coat (µm)":"DFT هدف هر لایه (میکرون)",
+"Number of coats":"تعداد لایه‌ها",
+"Additional roughness / stripe / application allowance (%)":"درصد افزوده زبری سطح، Stripe Coat و اجرا",
+"Fixed pot, hose & line loss (L)":"پرت ثابت مخزن، شیلنگ و خطوط (لیتر)",
+"Dew point, steel temperature & condensation clearance":"نقطه شبنم، دمای فولاد و فاصله ایمنی میعان",
+"Minimum measured steel surface temperature (°C)":"حداقل دمای اندازه‌گیری‌شده سطح فولاد (°C)",
+"Required clearance above dew point (°C)":"فاصله الزامی بالاتر از نقطه شبنم (°C)",
+"Within-process capability Cp / Cpk":"قابلیت فرایند کوتاه‌مدت Cp / Cpk",
+"Overall performance Pp / Ppk":"عملکرد کلی فرایند Pp / Ppk",
+"Within-process standard deviation":"انحراف معیار درون‌فرایندی",
+"Overall standard deviation":"انحراف معیار کلی",
+"Upper specification limit":"حد بالای مشخصات",
+"Lower specification limit":"حد پایین مشخصات",
+"Individuals & moving-range control limits":"حدود کنترل نمودار افراد و دامنه متحرک",
+"Individuals grand mean":"میانگین کل داده‌های منفرد",
+"Average moving range":"میانگین دامنه متحرک",
+"Number of observations":"تعداد مشاهدات",
+"p-chart for nonconforming fraction":"نمودار p برای نسبت اقلام نامنطبق",
+"Nonconforming units in current sample":"تعداد واحد نامنطبق در نمونه جاری",
+"Current sample size":"حجم نمونه جاری",
+"Established baseline fraction p̄":"نسبت مبنای تثبیت‌شده p̄",
+"EWMA process-drift monitor":"پایش انحراف فرایند با EWMA",
+"Current measured value":"مقدار اندازه‌گیری‌شده جاری",
+"Previous EWMA value":"مقدار EWMA قبلی",
+"Target / centre line":"هدف / خط مرکزی",
+"Baseline process standard deviation":"انحراف معیار فرایند مبنا",
+"Smoothing factor λ (0–1)":"ضریب هموارسازی λ (۰ تا ۱)",
+"Control-limit multiplier L":"ضریب حدود کنترل L",
+"EWMA time index":"شاخص زمانی EWMA",
+"Measurement-system Gage R&R screening":"غربالگری Gage R&R سیستم اندازه‌گیری",
+"Repeatability standard deviation":"انحراف معیار تکرارپذیری",
+"Reproducibility standard deviation":"انحراف معیار بازتولیدپذیری",
+"Part-to-part standard deviation":"انحراف معیار قطعه‌به‌قطعه",
+"Total tolerance width":"عرض کل تلرانس",
+"Defects per million opportunities (DPMO)":"تعداد عیب در یک میلیون فرصت (DPMO)",
+"Observed defects":"تعداد عیوب مشاهده‌شده",
+"Units inspected":"تعداد واحدهای بازرسی‌شده",
+"Defect opportunities per unit":"فرصت‌های بالقوه عیب در هر واحد",
+"First-pass yield & rolled throughput yield":"بازده عبور اول و بازده تجمعی فرایند",
+"Units entering process":"تعداد واحدهای ورودی فرایند",
+"Units accepted first pass":"تعداد واحدهای پذیرفته‌شده در بار اول",
+"Number of process stages":"تعداد مراحل فرایند",
+"Physics-constrained DFT residual & loss":"باقیمانده و تابع خطای DFT مقید به فیزیک",
+"Measured wet-film thickness (µm)":"ضخامت فیلم تر اندازه‌گیری‌شده (میکرون)",
+"Validated roughness / transfer correction factor":"ضریب تصحیح زبری/انتقال اعتبارسنجی‌شده",
+"Measured dry-film thickness (µm)":"ضخامت فیلم خشک اندازه‌گیری‌شده (میکرون)",
+"Measurement standard uncertainty (µm)":"عدم‌قطعیت استاندارد اندازه‌گیری (میکرون)",
+"PINN composite data–physics loss":"تابع خطای ترکیبی داده–فیزیک در PINN",
+"Data-fit mean squared error":"میانگین مربعات خطای برازش داده",
+"Physics-residual mean squared error":"میانگین مربعات باقیمانده فیزیکی",
+"Physics-loss weight λ":"وزن خطای فیزیکی λ",
+"Physics residual scale":"مقیاس باقیمانده فیزیکی",
+"Arrhenius temperature-shifted cure kinetics":"سینتیک پخت با تصحیح دمایی آرنیوس",
+"Actual coating temperature (°C)":"دمای واقعی پوشش (°C)",
+"Reference temperature (°C)":"دمای مرجع (°C)",
+"Apparent activation energy (kJ/mol)":"انرژی فعال‌سازی ظاهری (کیلوژول بر مول)",
+"Reference first-order cure rate (1/hour)":"ثابت سرعت پخت مرتبه اول در دمای مرجع (۱/ساعت)",
+"Cure time (hours)":"زمان پخت (ساعت)",
+"Physics-guided model prediction error metrics":"معیارهای خطای پیش‌بینی مدل هدایت‌شده با فیزیک",
+"Number of validation observations":"تعداد مشاهدات اعتبارسنجی",
+"Sum of squared prediction errors":"مجموع مربعات خطاهای پیش‌بینی",
+"Sum of absolute prediction errors":"مجموع قدرمطلق خطاهای پیش‌بینی",
+"Total sum of squares about observed mean":"مجموع مربعات کل حول میانگین مشاهده‌شده",
+"Scientific workbench":"محیط محاسبات علمی",
+"22 interactive calculators · SI-first inputs where applicable":"۲۲ ماشین‌حساب تعاملی · اولویت با واحدهای SI"
+,
 "M.A.S.A. Engineering Intelligence · Scientific workbench":"هوشمندی مهندسی M.A.S.A. · محیط محاسبات علمی",
 "M.A.S.A. QC · Coatings & Inspection Engineering":"M.A.S.A. QC · مهندسی پوشش و بازرسی",
 "Surface preparation · coating application · inspection · steel geometry":"آماده‌سازی سطح · اعمال پوشش · بازرسی · هندسه فولاد",
