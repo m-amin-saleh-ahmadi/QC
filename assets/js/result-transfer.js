@@ -156,7 +156,7 @@ function init(){
  if(!document.body||!root.MutationObserver)return;
  scan(document);
  new MutationObserver(ms=>ms.forEach(m=>{
-  const target=m.target?.nodeType===1?m.target:m.target?.parentElement,host=target?.closest?.(".result,[data-transfer-output]");
+  const target=m.target?.nodeType===1?m.target:m.target?.parentElement,host=target?.closest?.(".result,.kpis,[data-transfer-output]");
   if(host)decorateOutput(host);
   m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches?.('input[type="number"]'))decorateInput(n);else if(n.matches?.(".result,.kpis,[data-transfer-output]"))decorateOutput(n);scan(n);}});
  })).observe(document.body,{childList:true,subtree:true});
