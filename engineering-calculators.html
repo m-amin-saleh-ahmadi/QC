@@ -112,12 +112,12 @@ function qcCalculate(id,v){
   return {value:pctStudy,unit:"% study variation (GRR / total)",formula:"σGRR=√(σ²repeat+σ²reprod); %Study=100σGRR/√(σ²GRR+σ²part); ndc≈1.41σpart/σGRR",notes:"Screening approximation from supplied variance components, not a full crossed/nested ANOVA Gage R&R. %Tolerance uses 6σGRR / tolerance ×100. Follow AIAG MSA design, operator/part randomization and acceptance rules.",extra:{grr:grr,total:total,pctTolerance:pctTol,ndc:ndc}};
  }
  case "dpmo":{
-  const d=num("defects"),u=pos("units"),o=pos("opportunities");if(d<0||d>u*o)throw new Error("Defects must be between zero and total opportunities");
+  const d=num("defects"),u=pos("units"),o=pos("opportunities");if(d<0||d>u*o||!Number.isInteger(d)||!Number.isInteger(u)||!Number.isInteger(o))throw new Error("Defects, units and opportunities must be integers; defects cannot exceed total opportunities");
   const dpmo=1e6*d/(u*o),yieldRate=1-d/(u*o);
   return {value:dpmo,unit:"defects per million opportunities",formula:"DPMO = defects / (units × opportunities per unit) × 10⁶",notes:"Opportunity definition must be fixed before comparing processes. DPMO is not the same as defective-unit PPM; one unit may contain multiple defects.",extra:{yield:yieldRate*100,totalOpportunities:u*o}};
  }
  case "yield":{
-  const units=pos("units"),good=num("good"),stages=pos("stages");if(good<0||good>units||!Number.isInteger(stages))throw new Error("Require 0≤good≤units and integer stages");
+  const units=pos("units"),good=num("good"),stages=pos("stages");if(good<0||good>units||!Number.isInteger(units)||!Number.isInteger(good)||!Number.isInteger(stages))throw new Error("Require integer units and good units with 0≤good≤units, and integer stages");
   const fpy=good/units,rtpy=Math.pow(fpy,stages);
   return {value:fpy*100,unit:"% first-pass yield",formula:"FPY = first-pass accepted units / input units; illustrative RTY = FPYⁿ for n identical independent stages",notes:"RTY assumes identical, independent stage yields; use actual stage-specific yields for a real process.",extra:{rty:rtpy*100,defectRate:(1-fpy)*100}};
  }
@@ -126,7 +126,7 @@ function qcCalculate(id,v){
   return {value:pred,unit:"physics-predicted DFT (µm)",formula:"DFTphysics = WFT × VSfraction × kroughness; residual r = DFTmeasured − DFTphysics; normalized physics loss = (r/u)²",notes:"Single-point physics-consistency diagnostic, not a trained PINN. kroughness must be empirically validated for the substrate/profile/application system. Measurement uncertainty should include relevant gauge and sampling uncertainty.",extra:{residual:res,normalizedResidual:z,physicsLoss:loss,relativeError:100*res/pred}};
  }
  case "pinn-loss":{
-  const data=nonneg("dataMSE"),phys=nonneg("physicsMSE"),lambda=num("lambda"),scale=pos("scale");if(lambda>1)throw new Error("Physics weight λ must be between 0 and 1");
+  const data=nonneg("dataMSE"),phys=nonneg("physicsMSE"),lambda=num("lambda"),scale=pos("scale");if(lambda<0||lambda>1)throw new Error("Physics weight λ must be between 0 and 1");
   const weighted=lambda*phys/(scale*scale),total=(1-lambda)*data+weighted;
   return {value:total,unit:"composite PINN objective",formula:"Ltotal = (1−λ)Ldata + λ(Lphysics / s²)",notes:"Loss aggregation diagnostic only; it does not train a neural network. Data and physics terms must be dimensionless or consistently normalized; tune λ and s using validation data and sensitivity analysis.",extra:{dataTerm:(1-lambda)*data,physicsTerm:weighted,lambda:lambda}};
  }
