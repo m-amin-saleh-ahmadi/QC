@@ -21,6 +21,9 @@ on:
       - 'materials/advanced-mcda.js'
       - 'materials/advanced-mcda.html'
       - 'tests/advanced-mcda.test.cjs'
+      - 'thickness-mapping.js'
+      - 'thickness-mapping.html'
+      - 'tests/thickness-mapping.test.cjs'
       - '.github/workflows/advanced-decision-regression.yml'
   workflow_dispatch:
 permissions:
