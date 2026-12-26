@@ -25,6 +25,8 @@ assert.deepEqual(primary.inputs,{});
 assert.deepEqual(primary.result,{value:12,unit:"m²"});
 assert.equal(t.parsePayload("123.45").primary.value,123.45);
 assert.equal(t.parsePayload("123.45 mm").primary.unit,"mm");
+assert.equal(t.parsePayload("42").primary.value,42);
+assert.equal(t.parsePayload("123.45 mm").primary.unit,"mm");
 assert.throws(()=>t.parsePayload("not a number"));
 assert.throws(()=>t.makePayload("x","x",{}, {value:NaN,unit:"m"}));
 console.log("QC engineering data-transfer tests passed.");
