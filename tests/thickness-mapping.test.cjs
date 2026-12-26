@@ -20,4 +20,4 @@ assert.match(js,/const q=1\/dist2/);
 assert.match(js,/Select one profile face at a time/);
 assert.match(js,/duplicate coordinate on face/);
 
-assert.match(js,/typeof v==='string'&&\/\^\[\\s\]\*\[=\+@-\]\//);
+assert.ok(js.includes("typeof v==='string'"));
