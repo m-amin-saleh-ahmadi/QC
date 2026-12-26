@@ -25,6 +25,6 @@ elements.t.value='12';elements.L.value='Infinity';elements.calc.onclick();assert
 elements.L.value='10';elements.coats.value='0';elements.calc.onclick();assert.equal(alerts.length,4);elements.coats.value='';elements.calc.onclick();assert.equal(alerts.length,5);elements.coats.value='1.5';elements.calc.onclick();assert.equal(alerts.length,6);
 elements.coats.value='21';elements.calc.onclick();assert.equal(alerts.length,7);
 elements.coats.value='2';elements.shape.value='unknown';elements.calc.onclick();assert.equal(alerts.length,8);
-elements.shape.value='pipe';elements.calc.onclick();assert.equal(alerts.length,6);
+elements.shape.value='pipe';elements.calc.onclick();assert.equal(alerts.length,8);
 close(elements.area.textContent,Math.PI*10);
 console.log('QC dynamic-lab validation passed: plate benchmark, pipe benchmark, negative/zero thickness, non-finite dimensions, fractional/excessive coats and invalid geometry rejected.');
