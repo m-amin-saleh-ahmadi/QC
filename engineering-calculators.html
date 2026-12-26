@@ -150,5 +150,5 @@ function apply(next){
  btn.textContent=fa?"English":"فارسی";
  document.querySelectorAll(".formula").forEach(el=>{el.dir="ltr";el.style.textAlign="left"});
 }
-btn.addEventListener("click",()=>apply(!fa));apply(false);
+btn.addEventListener("click",()=>apply(!fa));new MutationObserver(()=>{if(fa)apply(true)}).observe(document.getElementById("grid"),{childList:true,subtree:true});apply(false);
 })();</script></body></html>
