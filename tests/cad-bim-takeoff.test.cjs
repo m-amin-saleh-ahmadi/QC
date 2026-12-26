@@ -6,7 +6,7 @@ let r=G.meshMetrics([[0,0,0],[1,0,0],[0,1,0]],[[0,1,2]],1);
 close(r.area_m2,.5);assert.equal(r.triangle_count,1);assert.equal(r.closed_mesh,false);
 r=G.meshMetrics([[0,0,0],[1000,0,0],[0,1000,0]],[[0,1,2]],.001);close(r.area_m2,.5);
 const tetra=[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],tf=[[0,2,1],[0,1,3],[0,3,2],[1,2,3]];
-r=G.meshMetrics(tetra,tf);assert.equal(r.closed_mesh,true);close(r.absolute_volume_m3,1/6);
+r=G.meshMetrics(tetra,tf);assert.equal(r.closed_mesh,true);assert.equal(r.consistently_oriented,true);close(r.absolute_volume_m3,1/6);
 const obj=G.parseOBJ('o plate\nv 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nf 1 2 3 4\no side\nv 0 0 1\nf 1 2 5');
 assert.equal(obj.length,2);r=G.meshMetrics(obj[0].vertices,obj[0].faces);close(r.area_m2,1);assert.equal(obj[0].vertices.length,4);
 const ascii='solid t\n facet normal 0 0 1\n outer loop\n vertex 0 0 0\n vertex 1 0 0\n vertex 0 1 0\n endloop\n endfacet\nendsolid';
