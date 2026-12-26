@@ -24,6 +24,12 @@ This repository is intended for GitHub Pages:
 - `engineering-schematics.html` — equations, engineering schematics, workflows and calculation governance.
 - `engineering.html` — expanded engineering calculator catalogue.
 
+## Coating thickness mapping and inspection visualization
+
+- `thickness-mapping.html` / `thickness-mapping.js` — bilingual, browser-local DFT inspection mapping for tank shells, pipe shells, I/H profiles, channels, angles, plates and projected formed heads; internal/external survey selection; numbered spot readings; inverse-distance-weighted (IDW) contour visualization; user-defined minimum/maximum screening; measurement register; SVG, PNG and CSV export; print/PDF output.
+- `tests/thickness-mapping.test.cjs` — JavaScript syntax and feature-contract checks.
+- Tank/pipe coordinates use circumferential angle (0–360°) and axial/vertical station (m). Flat/profile coordinates use normalized developed-face coordinates (0–100) and explicit face labels. Interpolated pixels are visualization only and never count as measurements. Acceptance screening is applied only to recorded readings; verify sampling density, gauge calibration, edge corrections and project-specific acceptance rules.
+
 ## Engineering calculation policy
 Calculations run in the user's browser. Inputs are validated and calculations use SI units internally. Each model displays its governing equation and assumptions. Approximate models are explicitly identified; verify all outputs against approved drawings, project specifications and applicable standards before engineering or procurement use.
 
