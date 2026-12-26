@@ -30,16 +30,14 @@ Open-ended pipe, inside + outside + end faces:
 A ≈ 2πrₒL + 2πrᵢL + 2π(rₒ² − rᵢ²)
 
 I-section: sum each exposed web/flange face and edge; avoid overlap at junctions.</span><p>For complex assemblies, decompose into non-overlapping primitives or use a verified CAD/BIM surface schedule. Keep a face register with surface ID, geometry, coating system, area, access class, masking and measurement source. For lattice, grating and rough profiles, state whether the estimate uses geometric, developed or specified allowance area.</p></section>
-<section class="panel" id="s5"><h2>5. Coating consumption, WFT and DFT calculations</h2><p>For dry film thickness DFT in micrometres and volume solids VS expressed as a fraction:</p><span class="formula">Theoretical coverage (m²/L) = 10 × VS / DFT
-Theoretical volume (L) = Area (m²) × DFT (µm) / [10 × VS]
-Practical volume = Theoretical volume / Transfer efficiency
-WFT (µm) = DFT (µm) / VS</span><p>If the loss fraction is Lf, transfer efficiency η=1−Lf. Do not divide by “loss percent” directly. Add separately justified allowances for stripe coating, roughness, overspray, container residue, mixing loss, touch-up and geometry. Do not combine allowances twice.</p><h3>Worked coating quantity example</h3><p>For area 1,250 m², target DFT 400 µm, volume solids 65% and estimated material efficiency 70%:</p><span class="formula">Vtheoretical = 1,250 × 400 / (10 × 0.65) = 76,923 L? 
-Correction of units: 1,250 × 400 / 10,000? 
-Vtheoretical = A × DFT / (10,000 × VS) = 76.92 L
-Vpractical = 76.92 / 0.70 = 109.89 L</span><p>For DFT in µm and area in m², the correct conversion is 10,000 µm per cm? Derive from 1 L = 1,000,000 mm³ and 1 µm = 0.001 mm: one litre covers 10×VS/DFT m². Therefore volume L = A×DFT/(10×VS). For the stated values this is 76,923 L only if DFT is inserted in µm without conversion? The consistent engineering form is  V(L)=A(m²)×DFT(µm)/(1000×VS×1000?) .</p><div class="note warn"><strong>Calculation unit safeguard:</strong> use the validated site calculator and confirm its unit convention. The conventional theoretical coverage relation is 10×VS/DFT in m²/L when DFT is in µm; therefore 1,250×400/(10×0.65)=76,923 L is dimensionally inconsistent for a 400 µm film. The correct result is 76.9 L because 1 m² × 1 µm = 1 mL. Use V(L)=A×DFT×0.001/VS. Practical volume at 70% efficiency is 109.9 L. This explicit dimensional check prevents a factor-of-1000 error.</div><span class="formula">Correct SI relation:
-V(L) = A(m²) × DFT(µm) × 0.001 / VS
-WFT(µm) = DFT(µm) / VS
-Coverage(m²/L) = 1000 × VS / DFT(µm)</span><p>Always test the result against physical film volume: 1,250 m² × 0.0004 m = 0.5 m³ = 500 L of dry film; at 65% volume solids, wet coating volume = 500/0.65 = 769 L. Thus practical volume at 70% transfer efficiency ≈1,099 L. This check is authoritative for unit consistency.</p></section>
+<section class="panel" id="s5"><h2>5. Coating consumption, WFT and DFT calculations</h2><p>Use DFT in micrometres and volume solids as a dimensionless fraction (for example, 65% = 0.65):</p><span class="formula">Theoretical coverage (m²/L) = 1000 × VS_fraction / DFT(µm)
+Theoretical volume (L) = Area(m²) × DFT(µm) / [1000 × VS_fraction]
+WFT(µm) = DFT(µm) / VS_fraction
+Practical volume (L) = Theoretical volume / transfer efficiency</span><p>The equivalent coverage formula when volume solids is entered as a percentage number (for example, 65) is 10 × VS_percent / DFT. If the loss fraction is Lf, transfer efficiency η=1−Lf. Do not divide by the loss percentage directly. Add separately justified allowances for stripe coating, roughness, overspray, container residue, mixing loss, touch-up and geometry; do not combine allowances twice.</p><h3>Worked coating quantity example</h3><p>For area 1,250 m², target DFT 400 µm, volume solids 65% (0.65) and estimated transfer efficiency 70%:</p><span class="formula">Dry film volume = 1,250 × 400 × 0.001 = 500 L
+Theoretical wet coating volume = 500 / 0.65 = 769.23 L
+Practical volume = 769.23 / 0.70 = 1,098.90 L
+Coverage = 1000 × 0.65 / 400 = 1.625 m²/L
+Cross-check: 1,250 / 1.625 = 769.23 L</span><p>The dry-film volume check is based on 1 m² × 1 µm = 0.001 L. The result excludes separately specified stripe coat, roughness, packaging and project contingency allowances.</p></section>
 <section class="panel" id="s6"><h2>6. Environmental conditions and dew point</h2><p>Measure air temperature, substrate temperature, relative humidity and dew point at the work location and at the specified interval. A minimum substrate-to-dew-point margin is project/specification-dependent; do not assume one universal threshold. Recheck after rain, fog, temperature shifts, ventilation changes or long stoppages.</p><span class="formula">Magnus approximation:
 γ(T,RH) = ln(RH/100) + aT/(b+T)
 Tdew = bγ/(a−γ)
