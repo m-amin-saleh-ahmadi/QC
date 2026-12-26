@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const js=fs.readFileSync('thickness-mapping.js','utf8');
+new vm.Script(js,{filename:'thickness-mapping.js'});
+assert.match(js,/function interp\(/);
+assert.match(js,/function makeSvg\(/);
+assert.match(js,/function exportPng\(/);
+assert.match(js,/IDW visualization/);
+assert.match(js,/BELOW MIN/);
+assert.match(js,/data-fa/);
+console.log('Thickness mapping syntax and feature-contract checks: PASS');
