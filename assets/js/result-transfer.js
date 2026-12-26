@@ -80,9 +80,6 @@ function inferTargetUnit(input){
  }
  return "";
 }
-function resultFields(p){")+"(?:\\\\)|\\\\]|\\\\s|$)").test(txt))return u;
- return "";
-}
 function resultFields(p){
  const out=[{key:"primary",label:"Primary result",value:p.primary.value,unit:p.primary.unit}];
  const r=p.result||{};
