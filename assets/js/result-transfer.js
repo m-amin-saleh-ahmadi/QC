@@ -67,7 +67,19 @@ function scan(rootNode){
 }
 function init(){
  scan(document);
- new MutationObserver(ms=>ms.forEach(m=>{m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches?.('input[type="number"],.result,.kpis,[data-transfer-output]')){if(n.matches('input[type="number"]'))decorateInput(n);else decorateOutput(n);}scan(n);}})})).observe(document.body,{childList:true,subtree:true});
+ new MutationObserver(ms=>ms.forEach(m=>{
+  const target=m.target?.nodeType===1?m.target:m.target?.parentElement;
+  const host=target?.closest?.(".result,.kpis,[data-transfer-output]");
+  if(host)decorateOutput(host);
+  m.addedNodes.forEach(n=>{
+   if(n.nodeType===1){
+    if(n.matches?.('input[type="number"],.result,.kpis,[data-transfer-output]')){
+     if(n.matches('input[type="number"]'))decorateInput(n);else decorateOutput(n);
+    }
+    scan(n);
+   }
+  });
+ })).observe(document.body,{childList:true,subtree:true});
 }
 const api={SCHEMA,makePayload,parsePayload,init};root.MASAQCResultTransfer=api;
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
