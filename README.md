@@ -88,3 +88,18 @@ The section-property engine computes from user-entered dimensions; it does not s
 - `tests/quality-control-engine.test.cjs` — numerical regression tests for the new calculations.
 
 The toolkit supplements, and does not replace, the existing coating, blasting, geometry, steel-section, material decision and defect-diagnosis engines. It intentionally links to publisher-controlled standards instead of redistributing copyrighted standards. External software is linked rather than copied unless its license explicitly permits redistribution. Verify all formulas, coefficients, material properties, procedures and acceptance criteria against the approved project documents and the applicable standard edition before field use.
+
+
+## Engineering result transfer (cross-calculator)
+
+The QC engineering workbench, CAD/BIM take-off page and coating-thickness mapping studio load `assets/js/result-transfer.js`. This is a browser-local exchange layer; it does not transmit clipboard data to a server.
+
+- **Copy result** exports the primary finite numeric result and its displayed unit.
+- **Copy full output** exports a versioned JSON package (`masa-qc-result/v2`) with source calculator, timestamp, primary value, unit, available sub-results, source inputs and metadata.
+- **Paste result** is available beside numeric inputs. Full packages allow the operator to select the primary or an available numeric sub-result. Plain numeric clipboard values are also accepted.
+- Supported conversions include length, area, volume, mass, pressure, thickness, temperature (including affine °C/°F/K conversion), time, ratio, force, moment, energy, density and selected engineering derived units. Unknown or dimensionally incompatible units are not silently converted.
+- Target units are inferred only from explicit unit tokens in the input label or `data-unit` / `data-target-unit` attributes. When a unit is missing or not recognized, the operator receives a confirmation warning and must verify dimensional compatibility.
+- Clipboard access requires a secure browser context (HTTPS or localhost) and browser permission. If unavailable, the UI reports the limitation; it does not pretend the transfer succeeded.
+- Transfer is an operator-controlled convenience, not an engineering approval. Verify units, basis, coating scope, measurement method, uncertainty, applicable specification and assumptions before using a transferred value in a calculation or inspection decision.
+
+Regression coverage: `node tests/result-transfer.test.cjs` (numeric parsing, invalid text rejection, unit conversions, temperature conversion, dimension mismatch, package integrity and output selection).
