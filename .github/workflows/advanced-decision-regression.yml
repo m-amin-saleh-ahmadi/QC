@@ -73,3 +73,5 @@ jobs:
 
       - name: Validate cross-calculator result transfer
         run: node tests/result-transfer.test.cjs
+
+# Cross-calculator transfer and thickness-map regression remain part of this workflow.
