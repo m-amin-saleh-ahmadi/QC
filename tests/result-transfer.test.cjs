@@ -1,0 +1,13 @@
+"use strict";
+const assert=require("node:assert/strict");
+const t=require("../assets/js/result-transfer.js");
+const p=t.makePayload("paint","Paint estimate",{area:"120",dft:"250"},{value:42.5,unit:"L",extra:{applied:40}},false);
+assert.equal(p.schema,"masa-qc-result/v1");
+assert.equal(t.parsePayload(JSON.stringify(p)).primary.value,42.5);
+assert.equal(t.parsePayload(JSON.stringify(p)).inputs.area,"120");
+assert.equal(t.parsePayload(" 123.45 m² ").primary.value,123.45);
+assert.throws(()=>t.parsePayload("not a number"));
+const primary=t.makePayload("area","Area",{}, {value:12,unit:"m²",extra:{x:1}},true);
+assert.deepEqual(primary.inputs,{});
+assert.deepEqual(primary.result,{value:12,unit:"m²"});
+console.log("QC result-transfer tests passed.");
