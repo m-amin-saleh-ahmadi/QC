@@ -29,7 +29,14 @@ function numeric(value){
  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(s))return NaN;
  const n=Number(s);return Number.isFinite(n)?n:NaN;
 }
-function unitInfo(u){return UNITS[String(u||"").trim()]||null;}
+function canonicalUnit(u){
+ const s=String(u||"").trim();
+ if(UNITS[s])return s;
+ const candidates=Object.keys(UNITS).sort((a,b)=>b.length-a.length);
+ for(const unit of candidates)if(s.startsWith(unit+" ")||s.startsWith(unit+" (")||s===unit)return unit;
+ return s;
+}
+function unitInfo(u){return UNITS[canonicalUnit(u)]||null;}
 function convert(value,from,to){
  const n=numeric(value);if(!Number.isFinite(n))throw new Error("Source value is not a finite number.");
  if(!from||!to||from===to)return {value:n,converted:false,compatible:from===to};
@@ -63,6 +70,13 @@ async function write(text){if(!root.navigator?.clipboard?.writeText)throw new Er
 async function read(){if(!root.navigator?.clipboard?.readText)throw new Error("Clipboard read is unavailable. Use HTTPS or localhost and grant clipboard permission.");return root.navigator.clipboard.readText();}
 function button(label,fn){const b=document.createElement("button");b.type="button";b.className="secondary";b.textContent=label;b.addEventListener("click",fn);b.style.cssText="padding:6px 9px;font-size:.76rem;white-space:nowrap";return b;}
 function notify(host,msg,error){if(!host)return;let n=host.querySelector(":scope > .masa-transfer-status");if(!n){n=document.createElement("span");n.className="masa-transfer-status meta";n.setAttribute("role","status");host.append(n);}n.textContent=msg;n.style.color=error?"#ffaaa3":"";}
+function inferTargetUnit(input){
+ if(input.dataset.unit||input.dataset.targetUnit)return canonicalUnit(input.dataset.unit||input.dataset.targetUnit);
+ const label=input.closest("label"),txt=(input.getAttribute("aria-label")||"")+" "+(label?label.textContent:"");
+ const matches=Object.keys(UNITS).sort((a,b)=>b.length-a.length);
+ for(const u of matches)if(new RegExp("(?:\\\\(|\\\\[|\\\\s)"+u.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\function resultFields(p){")+"(?:\\\\)|\\\\]|\\\\s|$)").test(txt))return u;
+ return "";
+}
 function resultFields(p){
  const out=[{key:"primary",label:"Primary result",value:p.primary.value,unit:p.primary.unit}];
  const r=p.result||{};
@@ -82,7 +96,7 @@ async function pasteInto(input){
    const i=Number(answer);if(!Number.isInteger(i)||i<0||i>=fields.length)throw new Error("Invalid output selection.");
    chosen=fields[i];
   }
-  const targetUnit=input.dataset.unit||input.dataset.targetUnit||"";
+  const targetUnit=inferTargetUnit(input);
   let value=chosen.value,warning="";
   if(chosen.unit&&targetUnit){
    const c=convert(value,chosen.unit,targetUnit);value=c.value;
@@ -115,24 +129,24 @@ function payloadFor(el,primaryOnly){
 }
 function decorateOutput(el){
  if(el.dataset.masaCopyReady)return;
- if(!(el.matches(".result,[data-transfer-output]")&&el.querySelector(".value,[data-result-value]")))return;
+ if(!((el.matches(".result,[data-transfer-output]")&&el.querySelector(".value,[data-result-value]"))||(el.matches(".kpis")&&el.querySelector(".kpi strong"))))return;
  el.dataset.masaCopyReady="1";
  const bar=document.createElement("div");bar.className="masa-transfer-actions";bar.style.cssText="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px";
  bar.append(button("Copy result",async()=>{try{await write(JSON.stringify(payloadFor(el,true)));notify(el,"Primary result copied with its declared unit.");}catch(e){notify(el,e.message,true);}}));
  bar.append(button("Copy full output",async()=>{try{await write(JSON.stringify(payloadFor(el,false)));notify(el,"Full result package copied. Select the required output when pasting.");}catch(e){notify(el,e.message,true);}}));
  el.append(bar);
 }
-function scan(node){node.querySelectorAll?.('input[type="number"]').forEach(decorateInput);node.querySelectorAll?.(".result,[data-transfer-output]").forEach(decorateOutput);}
+function scan(node){node.querySelectorAll?.('input[type="number"]').forEach(decorateInput);node.querySelectorAll?.(".result,.kpis,[data-transfer-output]").forEach(decorateOutput);}
 function init(){
  if(!document.body||!root.MutationObserver)return;
  scan(document);
  new MutationObserver(ms=>ms.forEach(m=>{
   const target=m.target?.nodeType===1?m.target:m.target?.parentElement,host=target?.closest?.(".result,[data-transfer-output]");
   if(host)decorateOutput(host);
-  m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches?.('input[type="number"]'))decorateInput(n);else if(n.matches?.(".result,[data-transfer-output]"))decorateOutput(n);scan(n);}});
+  m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches?.('input[type="number"]'))decorateInput(n);else if(n.matches?.(".result,.kpis,[data-transfer-output]"))decorateOutput(n);scan(n);}});
  })).observe(document.body,{childList:true,subtree:true});
 }
-const api={SCHEMA,UNITS,numeric,unitInfo,convert,makePayload,parsePayload,resultFields,init};
+const api={SCHEMA,UNITS,numeric,canonicalUnit,unitInfo,convert,makePayload,parsePayload,resultFields,init};
 root.MASAQCResultTransfer=api;
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 if(typeof document!=="undefined"){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();}
