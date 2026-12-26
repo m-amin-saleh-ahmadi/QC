@@ -53,19 +53,25 @@ function parseDXF(text){
 }
 function splitTop(s){const out=[];let d=0,q=false,start=0;for(let i=0;i<s.length;i++){const c=s[i];if(c==="'" ){if(q&&s[i+1]==="'"){i++;continue;}q=!q;}if(q)continue;if(c==='(')d++;else if(c===')')d--;else if(c===','&&d===0){out.push(s.slice(start,i).trim());start=i+1;}}out.push(s.slice(start).trim());return out;}
 function tuples(s){const out=[];const re=/\(([^()]*)\)/g;let m;while((m=re.exec(s))!==null){const a=m[1].split(',').map(x=>Number(x.trim()));if(a.length>=3&&a.slice(0,3).every(Number.isFinite))out.push(a.slice(0,3));}return out;}
+function entityRecords(text,name){
+ const re=new RegExp('#(\\d+)\\s*=\\s*'+name+'\\s*\\(','gi'),out=[];let m;
+ while((m=re.exec(text))!==null){const open=re.lastIndex,close=balancedClose(text,open);if(close<0)continue;out.push({id:m[1],args:splitTop(text.slice(open+1,close))});re.lastIndex=close+1;}
+ return out;
+}
+function balancedClose(text,open){let d=0,q=false;for(let i=open;i<text.length;i++){const c=text[i];if(c==="'"){if(q&&text[i+1]==="'"){i++;continue;}q=!q;}if(q)continue;if(c==='(')d++;else if(c===')'&&--d===0)return i;}return -1;}
+function intTuples(s){const out=[];const re=/\(([^()]*)\)/g;let m;while((m=re.exec(s))!==null){const a=m[1].split(',').map(x=>Number(x.trim()));if(a.length>=3&&a.every(Number.isInteger))out.push(a);}return out;}
 function parseIFC(text){
- const coords=new Map(),sets=[];let m;const cr=/#(\d+)\s*=\s*IFCCARTESIANPOINTLIST3D\s*\(\s*\(([\s\S]*?)\)\s*\)\s*;/gi;
- while((m=cr.exec(text))!==null){const v=tuples(m[2]);if(v.length)coords.set(m[1],v);}
- const fs=/#(\d+)\s*=\s*IFCTRIANGULATEDFACESET\s*\(([\s\S]*?)\)\s*;/gi;
- while((m=fs.exec(text))!==null){const args=splitTop(m[2]);const ref=(args[0]||'').match(/#(\d+)/),idx=args[3]||'';if(!ref||!coords.has(ref[1]))continue;const faces=tuples(idx).map(t=>t.map(x=>Math.round(x)-1));if(faces.length)sets.push({name:'IFC triangulated set #'+m[1],source:'IFC4 tessellation',vertices:coords.get(ref[1]),faces,scope:'unclassified'});}
- if(!sets.length)throw new Error('No supported IfcTriangulatedFaceSet found. Export IFC4 tessellated geometry or export a mesh as OBJ/STL. Brep-only IFC geometry is not tessellated by this offline parser.');
+ const coords=new Map();for(const e of entityRecords(text,'IFCCARTESIANPOINTLIST3D')){const list=e.args.find(x=>x.trim().startsWith('('))||'';const v=tuples(list);if(v.length)coords.set(e.id,v);}
+ const sets=[];
+ for(const e of entityRecords(text,'IFCTRIANGULATEDFACESET')){const ref=(e.args[0]||'').match(/#(\\d+)/),idx=e.args[3]||'';if(!ref||!coords.has(ref[1]))continue;const faces=intTuples(idx).map(t=>t.map(x=>x-1));if(faces.length)sets.push({name:'IFC triangulated set #'+e.id,source:'IFC4 tessellation',vertices:coords.get(ref[1]),faces,scope:'unclassified'});}
+ const faceDefs=new Map();for(const e of entityRecords(text,'IFCINDEXEDPOLYGONALFACE')){const list=e.args.find(x=>x.trim().startsWith('('))||'';const f=intTuples(list)[0];if(f)faceDefs.set(e.id,f.map(x=>x-1));}
+ for(const e of entityRecords(text,'IFCPOLYGONALFACESET')){const ref=(e.args[0]||'').match(/#(\\d+)/),faceArg=e.args[2]||'';if(!ref||!coords.has(ref[1]))continue;const ids=[...faceArg.matchAll(/#(\\d+)/g)].map(x=>x[1]),faces=ids.map(id=>faceDefs.get(id)).filter(Boolean);if(faces.length)sets.push({name:'IFC polygonal face set #'+e.id,source:'IFC4 polygonal tessellation',vertices:coords.get(ref[1]),faces,scope:'unclassified'});}
+ if(!sets.length)throw new Error('No supported IfcTriangulatedFaceSet or basic IfcPolygonalFaceSet found. Export IFC4 tessellated geometry or export a mesh as OBJ/STL. IFC faceted B-rep and curved analytic surfaces are not tessellated by this offline parser.');
  return sets;
 }
 function parseSTEP(text){
- const coords=new Map(),sets=[];let m;const cr=/#(\d+)\s*=\s*COORDINATES_LIST\s*\([^;]*?\(\s*\(([\s\S]*?)\)\s*\)\s*\)\s*;/gi;
- while((m=cr.exec(text))!==null){const v=tuples(m[2]);if(v.length)coords.set(m[1],v);}
- const fs=/#(\d+)\s*=\s*TRIANGULATED_FACE_SET\s*\(([\s\S]*?)\)\s*;/gi;
- while((m=fs.exec(text))!==null){const args=splitTop(m[2]),ref=(args.find(x=>/#\d+/.test(x))||'').match(/#(\d+)/),idx=args.find(x=>/^\s*\(\s*\(/.test(x));if(!ref||!coords.has(ref[1])||!idx)continue;const faces=tuples(idx).map(t=>t.map(x=>Math.round(x)-1));if(faces.length)sets.push({name:'STEP triangulated set #'+m[1],source:'STEP tessellated mesh',vertices:coords.get(ref[1]),faces,scope:'unclassified'});}
+ const coordDefs=new Map();for(const e of entityRecords(text,'COORDINATES_LIST')){const list=e.args.find(x=>x.trim().startsWith('('))||'';const v=tuples(list);if(v.length)coordDefs.set(e.id,v);}
+ const sets=[];for(const e of entityRecords(text,'TRIANGULATED_FACE_SET')){const ref=(e.args.find(x=>/#\\d+/.test(x))||'').match(/#(\\d+)/),idx=e.args.find(x=>/^\\s*\\(\\s*\\(/.test(x));if(!ref||!coordDefs.has(ref[1])||!idx)continue;const faces=intTuples(idx).map(t=>t.map(x=>x-1));if(faces.length)sets.push({name:'STEP triangulated set #'+e.id,source:'STEP tessellated mesh',vertices:coordDefs.get(ref[1]),faces,scope:'unclassified'});}
  if(!sets.length)throw new Error('No supported tessellated COORDINATES_LIST / TRIANGULATED_FACE_SET found in STEP. Exact analytic B-rep and NURBS surfaces are not yet evaluated; export tessellated OBJ/STL or IFC4 tessellation.');
  return sets;
 }
