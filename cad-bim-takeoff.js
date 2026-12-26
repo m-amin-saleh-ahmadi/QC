@@ -164,7 +164,7 @@ if(typeof document!=='undefined'){
  function addParsed(file,parsed,scale){
   if(parsed.dxf){for(const layer of parsed.dxf.layers){state.records.push({name:file.name+' · '+layer.layer,layer:layer.layer,source:'DXF layer',area_m2:layer.area_drawing_units2*scale*scale,count:layer.entity_count,triangles:0,topology:'2D / DXF entities',scope:byId('scopeDefault').value,include:true,details:layer});}}
   for(const mesh of parsed.meshes||[]){const m=MASACADTakeoff.meshMetrics(mesh.vertices,mesh.faces,scale);state.records.push({name:file.name+' · '+mesh.name,layer:mesh.layer||'',source:mesh.source,area_m2:m.area_m2,count:m.triangle_count,triangles:m.triangle_count,topology:(m.closed_mesh?'Closed mesh · '+m.orientation:'Open mesh · '+m.boundary_edges+' boundary edges')+(m.duplicate_triangles?' · '+m.duplicate_triangles+' duplicate facets':''),scope:byId('scopeDefault').value,include:true,details:m,volume_m3:m.absolute_volume_m3});}
-  state.files.push({name:file.name,format:parsed.format,scale,parsed});
+  state.files.push({name:file.name,format:parsed.format,scale,unitInfo:parsed.unitInfo||null,parsed});
  }
  async function loadFiles(fileList){
   const files=[...fileList];if(!files.length)return;byId('status').textContent='Reading '+files.length+' file(s)…';const failures=[];
@@ -177,7 +177,7 @@ if(typeof document!=='undefined'){
  }
  function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
  function csvExport(){const head=['model','layer','source','area_m2','element_count','triangle_count','topology','coating_scope','included'];const lines=[head.join(',')];for(const r of state.records){const vals=[r.name,r.layer,r.source,r.area_m2,r.count,r.triangles,r.topology,r.scope,r.include];lines.push(vals.map(x=>{let v=String(x??'');if(typeof x==='string'&&/^[=+@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}).join(','));}download('qc-cad-bim-takeoff.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');}
- function jsonExport(){download('qc-cad-bim-takeoff.json',JSON.stringify({created_at:new Date().toISOString(),files:state.files.map(f=>({name:f.name,format:f.format,unit_scale_to_m:f.scale})),records:state.records,coating_estimate:state.lastEstimate},null,2),'application/json');}
+ function jsonExport(){download('qc-cad-bim-takeoff.json',JSON.stringify({created_at:new Date().toISOString(),files:state.files.map(f=>({name:f.name,format:f.format,unit_scale_to_m:f.scale,unit_info:f.unitInfo})),records:state.records,coating_estimate:state.lastEstimate},null,2),'application/json');}
  byId('files').addEventListener('change',e=>loadFiles(e.target.files));byId('estimate').addEventListener('click',estimate);byId('csv').addEventListener('click',csvExport);byId('json').addEventListener('click',jsonExport);byId('reset').addEventListener('click',()=>{state.records=[];state.files=[];state.lastEstimate=null;byId('files').value='';byId('status').textContent='No model imported.';byId('warnings').textContent='';['area','volume','selectedArea','theoretical','spray','order'].forEach(id=>byId(id).textContent='—');byId('models').textContent=byId('triangles').textContent='0';byId('estimateNote').textContent='No estimate calculated.';render();renderPreview();});
  byId('lang').addEventListener('click',()=>{applyLanguage(state.lang==='en'?'fa':'en');render();});
  bindPreviewControls();render();renderPreview();
