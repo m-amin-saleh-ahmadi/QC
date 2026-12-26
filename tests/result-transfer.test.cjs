@@ -18,7 +18,7 @@ const p=t.makePayload("paint","Paint estimate",{area:"125",dft:"250"},result,fal
 assert.equal(p.schema,"masa-qc-result/v2");
 assert.equal(t.parsePayload(JSON.stringify(p)).primary.value,42.5);
 assert.equal(t.parsePayload(JSON.stringify(p)).inputs.area,"125");
-assert.deepEqual(t.resultFields(p).map(x=>x.key),["primary","applied","extra.area_m2","input.area","input.dft"]);
+assert.deepEqual(t.resultFields(p).map(x=>x.key),["primary","extra.applied","extra.area_m2","input.area","input.dft"]);
 assert.equal(t.resultFields(t.makePayload("x","x",{}, {value:1,unit:"m²",extra:{insideDiameter_mm:5}},false))[1].unit,"mm");
 const primary=t.makePayload("area","Area",{}, {value:12,unit:"m²",extra:{x:1}},true);
 assert.deepEqual(primary.inputs,{});
