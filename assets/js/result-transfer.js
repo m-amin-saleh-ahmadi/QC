@@ -130,14 +130,14 @@ function decorateInput(input){
  input.parentNode.insertBefore(wrap,input);wrap.append(input);
  wrap.append(button("Paste result",()=>pasteInto(input)));
 }
+function parseNumericDisplay(text){const m=String(text).trim().match(/^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(.*?)\s*$/);if(!m)throw new Error('Result display is not a single numeric value with unit.');return {value:Number(m[1]),unit:m[2].trim()};}
 function payloadFor(el,primaryOnly){
  const raw=el.dataset.transferPayload;
  if(raw){const p=parsePayload(raw);if(primaryOnly){p.inputs={};p.result={value:p.primary.value,unit:p.primary.unit};}return p;}
  const valueNode=el.querySelector(".value,[data-result-value]");
  if(valueNode){
-  const text=valueNode.textContent.trim(),m=text.match(/^\\s*([+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?)\\s*(.*?)\\s*$/);
-  if(!m)throw new Error("Result display is not a single numeric value with unit.");
-  return makePayload(el.id||"QC module",document.title,{}, {value:Number(m[1]),unit:m[2]},primaryOnly);
+  const parsed=parseNumericDisplay(valueNode.textContent);
+  return makePayload(el.id||"QC module",document.title,{}, parsed,primaryOnly);
  }
  if(el.matches(".kpis")){
   const cards=[...el.querySelectorAll(".kpi")],entries=cards.map((k,i)=>({key:"kpi_"+i,label:k.querySelector("span")?.textContent.trim()||("KPI "+(i+1)),value:numeric(k.querySelector("strong")?.textContent)})).filter(x=>Number.isFinite(x.value));
@@ -166,7 +166,7 @@ function init(){
   m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches?.('input[type="number"]'))decorateInput(n);else if(n.matches?.(".result,.kpis,[data-transfer-output]"))decorateOutput(n);scan(n);}});
  })).observe(document.body,{childList:true,subtree:true});
 }
-const api={SCHEMA,UNITS,numeric,canonicalUnit,unitInfo,convert,makePayload,parsePayload,resultFields,init};
+const api={SCHEMA,UNITS,numeric,canonicalUnit,unitInfo,convert,makePayload,parsePayload,resultFields,parseNumericDisplay,init};
 root.MASAQCResultTransfer=api;
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 if(typeof document!=="undefined"){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();}
