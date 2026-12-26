@@ -63,15 +63,15 @@ function intTuples(s){const out=[];const re=/\(([^()]*)\)/g;let m;while((m=re.ex
 function parseIFC(text){
  const coords=new Map();for(const e of entityRecords(text,'IFCCARTESIANPOINTLIST3D')){const list=e.args.find(x=>x.trim().startsWith('('))||'';const v=tuples(list);if(v.length)coords.set(e.id,v);}
  const sets=[];
- for(const e of entityRecords(text,'IFCTRIANGULATEDFACESET')){const ref=(e.args[0]||'').match(/#(\\d+)/),idx=e.args[3]||'';if(!ref||!coords.has(ref[1]))continue;const faces=intTuples(idx).map(t=>t.map(x=>x-1));if(faces.length)sets.push({name:'IFC triangulated set #'+e.id,source:'IFC4 tessellation',vertices:coords.get(ref[1]),faces,scope:'unclassified'});}
+ for(const e of entityRecords(text,'IFCTRIANGULATEDFACESET')){const ref=(e.args[0]||'').match(/#(\d+)/),idx=e.args[3]||'';if(!ref||!coords.has(ref[1]))continue;const faces=intTuples(idx).map(t=>t.map(x=>x-1));if(faces.length)sets.push({name:'IFC triangulated set #'+e.id,source:'IFC4 tessellation',vertices:coords.get(ref[1]),faces,scope:'unclassified'});}
  const faceDefs=new Map();for(const e of entityRecords(text,'IFCINDEXEDPOLYGONALFACE')){const list=e.args.find(x=>x.trim().startsWith('('))||'';const f=intTuples(list)[0];if(f)faceDefs.set(e.id,f.map(x=>x-1));}
- for(const e of entityRecords(text,'IFCPOLYGONALFACESET')){const ref=(e.args[0]||'').match(/#(\\d+)/),faceArg=e.args[2]||'';if(!ref||!coords.has(ref[1]))continue;const ids=[...faceArg.matchAll(/#(\\d+)/g)].map(x=>x[1]),faces=ids.map(id=>faceDefs.get(id)).filter(Boolean);if(faces.length)sets.push({name:'IFC polygonal face set #'+e.id,source:'IFC4 polygonal tessellation',vertices:coords.get(ref[1]),faces,scope:'unclassified'});}
+ for(const e of entityRecords(text,'IFCPOLYGONALFACESET')){const ref=(e.args[0]||'').match(/#(\d+)/),faceArg=e.args[2]||'';if(!ref||!coords.has(ref[1]))continue;const ids=[...faceArg.matchAll(/#(\d+)/g)].map(x=>x[1]),faces=ids.map(id=>faceDefs.get(id)).filter(Boolean);if(faces.length)sets.push({name:'IFC polygonal face set #'+e.id,source:'IFC4 polygonal tessellation',vertices:coords.get(ref[1]),faces,scope:'unclassified'});}
  if(!sets.length)throw new Error('No supported IfcTriangulatedFaceSet or basic IfcPolygonalFaceSet found. Export IFC4 tessellated geometry or export a mesh as OBJ/STL. IFC faceted B-rep and curved analytic surfaces are not tessellated by this offline parser.');
  return sets;
 }
 function parseSTEP(text){
  const coordDefs=new Map();for(const e of entityRecords(text,'COORDINATES_LIST')){const list=e.args.find(x=>x.trim().startsWith('('))||'';const v=tuples(list);if(v.length)coordDefs.set(e.id,v);}
- const sets=[];for(const e of entityRecords(text,'TRIANGULATED_FACE_SET')){const ref=(e.args.find(x=>/#\\d+/.test(x))||'').match(/#(\\d+)/),idx=e.args.find(x=>/^\\s*\\(\\s*\\(/.test(x));if(!ref||!coordDefs.has(ref[1])||!idx)continue;const faces=intTuples(idx).map(t=>t.map(x=>x-1));if(faces.length)sets.push({name:'STEP triangulated set #'+e.id,source:'STEP tessellated mesh',vertices:coordDefs.get(ref[1]),faces,scope:'unclassified'});}
+ const sets=[];for(const e of entityRecords(text,'TRIANGULATED_FACE_SET')){const ref=(e.args.find(x=>/#\\d+/.test(x))||'').match(/#(\d+)/),idx=e.args.find(x=>/^\s*\(\s*\(/.test(x));if(!ref||!coordDefs.has(ref[1])||!idx)continue;const faces=intTuples(idx).map(t=>t.map(x=>x-1));if(faces.length)sets.push({name:'STEP triangulated set #'+e.id,source:'STEP tessellated mesh',vertices:coordDefs.get(ref[1]),faces,scope:'unclassified'});}
  if(!sets.length)throw new Error('No supported tessellated COORDINATES_LIST / TRIANGULATED_FACE_SET found in STEP. Exact analytic B-rep and NURBS surfaces are not yet evaluated; export tessellated OBJ/STL or IFC4 tessellation.');
  return sets;
 }
