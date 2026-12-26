@@ -24,6 +24,10 @@ const ip=G.parseIFC(ifcp);close(G.meshMetrics(ip[0].vertices,ip[0].faces).area_m
 const binary=new ArrayBuffer(134),view=new DataView(binary);view.setUint32(80,1,true);
 [[0,0,0],[1,0,0],[0,1,0]].forEach((v,i)=>{const o=96+i*12;view.setFloat32(o,v[0],true);view.setFloat32(o+4,v[1],true);view.setFloat32(o+8,v[2],true);});
 const bs=G.parseSTL(binary)[0];close(G.meshMetrics(bs.vertices,bs.faces).area_m2,.5);
+const ifcUnits="#1=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);";
+assert.equal(G.parseIFCUnitScale(ifcUnits).scale,.001);
+const ifcMetres="#1=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);";
+assert.equal(G.parseIFCUnitScale(ifcMetres).scale,1);
 const csv='x1,y1,z1,x2,y2,z2,x3,y3,z3\n0,0,0,1,0,0,0,1,0';
 r=G.parseCSV(csv)[0];close(G.meshMetrics(r.vertices,r.faces).area_m2,.5);
 r=G.coatingEstimate(100,{dft_um:100,volume_solids_pct:50,transfer_efficiency_pct:50,loss_pct:10,coats:2});close(r.theoretical_l,40);close(r.after_transfer_l,80);close(r.procurement_l,88);
