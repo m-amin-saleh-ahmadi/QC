@@ -96,7 +96,7 @@ const api={meshMetrics,parseOBJ,parseSTL,parseDXF,parseIFC,parseSTEP,parseCSV,pa
 if(typeof module!=='undefined'&&module.exports)module.exports=api;root.MASACADTakeoff=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
 if(typeof document!=='undefined'){
- const byId=id=>document.getElementById(id),state={records:[],files:[],lang:'en',lastEstimate:null};
+ const byId=id=>document.getElementById(id),state={records:[],files:[],lang:'en',lastEstimate:null,rotX:-.45,rotY:.65,zoom:1,drag:null};
  const fmt=(n,d=3)=>Number.isFinite(n)?n.toLocaleString(undefined,{maximumFractionDigits:d}):'—';
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const dict={
@@ -117,12 +117,34 @@ if(typeof document!=='undefined'){
  const reverse=Object.fromEntries(Object.entries(dict).map(([a,b])=>[b,a]));
  function applyLanguage(lang){state.lang=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';document.body.style.textAlign=lang==='fa'?'right':'left';const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){const raw=n.nodeValue.trim();if(!raw||n.parentElement.closest('script,style,.formula,input,textarea'))continue;const val=lang==='fa'?dict[raw]:reverse[raw];if(val)n.nodeValue=n.nodeValue.replace(raw,val);}byId('lang').textContent=lang==='fa'?'English':'فارسی';}
  function scopeOptions(value){return [['unclassified','Unclassified'],['external','External surface'],['internal','Internal surface'],['both','Both / total exposed'],['excluded','Exclude from coating']].map(([v,l])=>'<option value="'+v+'" '+(v===value?'selected':'')+'>'+(state.lang==='fa'?(dict[l]||l):l)+'</option>').join('');}
+
+ function renderPreview(){
+  const canvas=byId('modelPreview');if(!canvas)return;const ctx=canvas.getContext('2d');if(!ctx)return;
+  const w=canvas.clientWidth||900,h=canvas.clientHeight||340,dpr=window.devicePixelRatio||1;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.fillStyle='#081421';ctx.fillRect(0,0,w,h);
+  const items=[];for(const f of state.files)for(const m of (f.parsed.meshes||[]))items.push({mesh:m,scale:f.scale});
+  if(!items.length){ctx.fillStyle='#9aabc0';ctx.font='14px system-ui';ctx.textAlign='center';ctx.fillText('Import a tessellated 3D model to preview it here.',w/2,h/2);return;}
+  const points=[];for(const item of items)for(const p of item.mesh.vertices)points.push(p.map(x=>x*item.scale));const min=[0,1,2].map(k=>Math.min(...points.map(p=>p[k]))),max=[0,1,2].map(k=>Math.max(...points.map(p=>p[k]))),center=min.map((x,i)=>(x+max[i])/2),span=Math.max(...max.map((x,i)=>x-min[i]),1e-6);
+  const cosY=Math.cos(state.rotY),sinY=Math.sin(state.rotY),cosX=Math.cos(state.rotX),sinX=Math.sin(state.rotX),scale=Math.min(w,h)*.72/span*state.zoom;
+  const project=p=>{let x=p[0]-center[0],y=p[1]-center[1],z=p[2]-center[2];const x1=x*cosY-z*sinY,z1=x*sinY+z*cosY,y1=y*cosX-z1*sinX,z2=y*sinX+z1*cosX;return {x:w/2+x1*scale,y:h/2-y1*scale,z:z2};};
+  const faces=[];for(const item of items){const m=item.mesh,step=Math.max(1,Math.ceil(m.faces.length/6000));for(let i=0;i<m.faces.length;i+=step){const f=m.faces[i];for(let q=1;q<f.length-1;q++){const a=m.vertices[f[0]],b=m.vertices[f[q]],c=m.vertices[f[q+1]];if(!a||!b||!c)continue;const pp=[a,b,c].map(p=>project(p.map(x=>x*item.scale)));faces.push({p:pp,z:(pp[0].z+pp[1].z+pp[2].z)/3});}}}
+  faces.sort((a,b)=>a.z-b.z);ctx.lineWidth=.65;for(const f of faces){ctx.beginPath();ctx.moveTo(f.p[0].x,f.p[0].y);ctx.lineTo(f.p[1].x,f.p[1].y);ctx.lineTo(f.p[2].x,f.p[2].y);ctx.closePath();ctx.fillStyle='rgba(83,199,181,.10)';ctx.strokeStyle='rgba(125,215,207,.65)';ctx.fill();ctx.stroke();}
+  ctx.fillStyle='#9aabc0';ctx.font='11px system-ui';ctx.textAlign='left';ctx.fillText(faces.length.toLocaleString()+' rendered facets · '+points.length.toLocaleString()+' vertices',12,h-12);
+ }
+ function bindPreviewControls(){
+  const canvas=byId('modelPreview');if(!canvas)return;
+  canvas.addEventListener('pointerdown',e=>{state.drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener('pointermove',e=>{if(!state.drag)return;state.rotY+=(e.clientX-state.drag.x)*.009;state.rotX+=(e.clientY-state.drag.y)*.009;state.drag={x:e.clientX,y:e.clientY};renderPreview();});
+  canvas.addEventListener('pointerup',()=>{state.drag=null;});canvas.addEventListener('pointercancel',()=>{state.drag=null;});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();state.zoom=Math.max(.15,Math.min(8,state.zoom*Math.exp(-e.deltaY*.001)));renderPreview();},{passive:false});
+  window.addEventListener('resize',renderPreview);
+ }
+
  function render(){
   const rows=byId('rows');if(!state.records.length){rows.innerHTML='<tr><td colspan="6" class="muted">Import a file to populate this register.</td></tr>';byId('estimate').disabled=byId('csv').disabled=byId('json').disabled=true;return;}
   rows.innerHTML=state.records.map((r,i)=>'<tr><td><label><input type="checkbox" data-include="'+i+'" '+(r.include?'checked':'')+' style="width:auto;margin-right:6px">'+esc(r.name)+'</label><div class="muted">'+esc(r.layer||'')+'</div></td><td>'+esc(r.source)+'</td><td>'+fmt(r.area_m2,4)+'</td><td>'+r.count+'</td><td>'+esc(r.topology||'2D / planar')+'</td><td><select data-scope="'+i+'" aria-label="Coating scope for '+esc(r.name)+'">'+scopeOptions(r.scope)+'</select></td></tr>').join('');
   const total=state.records.reduce((s,r)=>s+r.area_m2,0),tris=state.records.reduce((s,r)=>s+(r.triangles||0),0),closed=state.records.filter(r=>Number.isFinite(r.volume_m3)).reduce((s,r)=>s+r.volume_m3,0);
   byId('area').textContent=fmt(total,4);byId('models').textContent=state.records.length;byId('triangles').textContent=tris.toLocaleString();byId('volume').textContent=closed?fmt(closed,5):'—';
-  byId('estimate').disabled=byId('csv').disabled=byId('json').disabled=false;
+  byId('estimate').disabled=byId('csv').disabled=byId('json').disabled=false;renderPreview();
   rows.querySelectorAll('[data-include]').forEach(el=>el.addEventListener('change',()=>{state.records[+el.dataset.include].include=el.checked;}));
   rows.querySelectorAll('[data-scope]').forEach(el=>el.addEventListener('change',()=>{state.records[+el.dataset.scope].scope=el.value;}));
  }
@@ -143,7 +165,7 @@ if(typeof document!=='undefined'){
  function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
  function csvExport(){const head=['model','layer','source','area_m2','element_count','triangle_count','topology','coating_scope','included'];const lines=[head.join(',')];for(const r of state.records){const vals=[r.name,r.layer,r.source,r.area_m2,r.count,r.triangles,r.topology,r.scope,r.include];lines.push(vals.map(x=>{let v=String(x??'');if(typeof x==='string'&&/^[=+@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}).join(','));}download('qc-cad-bim-takeoff.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');}
  function jsonExport(){download('qc-cad-bim-takeoff.json',JSON.stringify({created_at:new Date().toISOString(),files:state.files.map(f=>({name:f.name,format:f.format,unit_scale_to_m:f.scale})),records:state.records,coating_estimate:state.lastEstimate},null,2),'application/json');}
- byId('files').addEventListener('change',e=>loadFiles(e.target.files));byId('estimate').addEventListener('click',estimate);byId('csv').addEventListener('click',csvExport);byId('json').addEventListener('click',jsonExport);byId('reset').addEventListener('click',()=>{state.records=[];state.files=[];state.lastEstimate=null;byId('files').value='';byId('status').textContent='No model imported.';byId('warnings').textContent='';['area','volume','selectedArea','theoretical','spray','order'].forEach(id=>byId(id).textContent='—');byId('models').textContent=byId('triangles').textContent='0';byId('estimateNote').textContent='No estimate calculated.';render();});
+ byId('files').addEventListener('change',e=>loadFiles(e.target.files));byId('estimate').addEventListener('click',estimate);byId('csv').addEventListener('click',csvExport);byId('json').addEventListener('click',jsonExport);byId('reset').addEventListener('click',()=>{state.records=[];state.files=[];state.lastEstimate=null;byId('files').value='';byId('status').textContent='No model imported.';byId('warnings').textContent='';['area','volume','selectedArea','theoretical','spray','order'].forEach(id=>byId(id).textContent='—');byId('models').textContent=byId('triangles').textContent='0';byId('estimateNote').textContent='No estimate calculated.';render();renderPreview();});
  byId('lang').addEventListener('click',()=>{applyLanguage(state.lang==='en'?'fa':'en');render();});
- render();
+ bindPreviewControls();render();
 }
