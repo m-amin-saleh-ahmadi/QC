@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const G=require('../cad-bim-takeoff.js');
 const close=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<=t*Math.max(1,Math.abs(b)),String(a)+' != '+String(b));
 let r=G.meshMetrics([[0,0,0],[1,0,0],[0,1,0]],[[0,1,2]],1);
-close(r.area_m2,.5);assert.equal(r.triangle_count,1);assert.equal(r.closed_mesh,false);
+close(r.area_m2,.5);assert.equal(r.triangle_count,1);assert.equal(r.closed_mesh,false);const dup=G.meshMetrics([[0,0,0],[1,0,0],[0,1,0]],[[0,1,2],[0,2,1]]);assert.equal(dup.duplicate_triangles,1);
 r=G.meshMetrics([[0,0,0],[1000,0,0],[0,1000,0]],[[0,1,2]],.001);close(r.area_m2,.5);
 const tetra=[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],tf=[[0,2,1],[0,1,3],[0,3,2],[1,2,3]];
 r=G.meshMetrics(tetra,tf);assert.equal(r.closed_mesh,true);assert.equal(r.consistently_oriented,true);close(r.absolute_volume_m3,1/6);
