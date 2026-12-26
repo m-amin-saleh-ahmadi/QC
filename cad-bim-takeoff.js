@@ -55,7 +55,7 @@ function splitTop(s){const out=[];let d=0,q=false,start=0;for(let i=0;i<s.length
 function tuples(s){const out=[];const re=/\(([^()]*)\)/g;let m;while((m=re.exec(s))!==null){const a=m[1].split(',').map(x=>Number(x.trim()));if(a.length>=3&&a.slice(0,3).every(Number.isFinite))out.push(a.slice(0,3));}return out;}
 function entityRecords(text,name){
  const re=new RegExp('#(\\d+)\\s*=\\s*'+name+'\\s*\\(','gi'),out=[];let m;
- while((m=re.exec(text))!==null){const open=re.lastIndex,close=balancedClose(text,open);if(close<0)continue;out.push({id:m[1],args:splitTop(text.slice(open+1,close))});re.lastIndex=close+1;}
+ while((m=re.exec(text))!==null){const open=re.lastIndex-1,close=balancedClose(text,open);if(close<0)continue;out.push({id:m[1],args:splitTop(text.slice(open+1,close))});re.lastIndex=close+1;}
  return out;
 }
 function balancedClose(text,open){let d=0,q=false;for(let i=open;i<text.length;i++){const c=text[i];if(c==="'"){if(q&&text[i+1]==="'"){i++;continue;}q=!q;}if(q)continue;if(c==='(')d++;else if(c===')'&&--d===0)return i;}return -1;}
