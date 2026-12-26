@@ -1,0 +1,21 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const html=fs.readFileSync('engineering-calculators.html','utf8');
+const dataStart=html.indexOf('const calculators=[')+'const calculators=['.length;
+const dataEnd=html.indexOf('];\nconst grid',dataStart);
+assert.ok(dataStart>0&&dataEnd>dataStart,'Calculator catalogue block found');
+const cards=JSON.parse('['+html.slice(dataStart,dataEnd)+']');
+assert.equal(cards.length,47);
+assert.equal(new Set(cards.map(x=>x.id)).size,47);
+const fnStart=html.indexOf('function qcCalculate('),fnEnd=html.indexOf('\nfunction render(',fnStart);
+assert.ok(fnStart>0&&fnEnd>fnStart,'Embedded calculation function found');
+const calculate=new Function(html.slice(fnStart,fnEnd)+'\nreturn qcCalculate;')();
+const ids=['plate-area','pipe-area','tank-area','cyl-area','cone-area','frustum-area','sphere-area','box-area','ibeam-area','channel-area','angle-area','rhs-area','tbar-area','roundbar-area','flatbar-area','hexbar-area','flange-area','elbow-area','bolt-area','grating-area','ellip-head-area','cone-roof-area'];
+for(const id of ids){const card=cards.find(x=>x.id===id);assert.ok(card,'Missing '+id);const values=Object.fromEntries(card.fields.map(([k,label,value])=>[k,value]));const result=calculate(id,values);assert.ok(Number.isFinite(result.value)&&result.value>0,id+' should return positive finite area');assert.ok(result.formula&&result.notes,id+' should disclose formula and assumptions');}
+const plate=calculate('plate-area',{L:6,W:2,t:12,holes:4,holeD:24});assert.ok(plate.extra.bothFaces_m2>0&&plate.extra.outerEdgesAndHoleWalls_m2>0);
+const box=calculate('box-area',{L:4,W:3,H:2,mask:1});assert.equal(box.value,12);
+const tbar=calculate('tbar-area',{B:150,H:150,tf:12,tw:8,L:6,ends:0});assert.ok(Math.abs(tbar.value-3.6)<1e-10,'T-section perimeter must include full exposed flange and web perimeter');
+const rhs=calculate('rhs-area',{B:100,H:150,t:6,L:6,scope:3,ends:1});assert.ok(rhs.extra.external_m2>0&&rhs.extra.internal_m2>0&&rhs.extra.cutEnds_m2>0);
+assert.throws(()=>calculate('plate-area',{L:6,W:2,t:12,holes:-1,holeD:24}));
+console.log('47-calculator catalogue and 22 geometric take-off regressions: PASS');
