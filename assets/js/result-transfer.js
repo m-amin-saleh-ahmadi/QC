@@ -11,7 +11,7 @@ const UNITS={
  "mL":{"d":"volume","f":1e-6},"mm³":{"d":"volume","f":1e-9},"mm3":{"d":"volume","f":1e-9},
  "kg":{"d":"mass","f":1},"g":{"d":"mass","f":1e-3},"t":{"d":"mass","f":1e3},
  "Pa":{"d":"pressure","f":1},"kPa":{"d":"pressure","f":1e3},"MPa":{"d":"pressure","f":1e6},"bar":{"d":"pressure","f":1e5},
- "µm":{"d":"thickness","f":1e-6},"um":{"d":"thickness","f":1e-6},"micron":{"d":"thickness","f":1e-6},
+ "µm":{"d":"length","f":1e-6},"um":{"d":"length","f":1e-6},"micron":{"d":"length","f":1e-6},
  "°C":{"d":"temperature","f":1,"o":273.15},"K":{"d":"temperature","f":1},"°F":{"d":"temperature","f":5/9,"o":255.3722222222},
  "s":{"d":"time","f":1},"min":{"d":"time","f":60},"h":{"d":"time","f":3600},"day":{"d":"time","f":86400},
  "m²/L":{"d":"coverage","f":1},"m2/L":{"d":"coverage","f":1},
