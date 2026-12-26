@@ -15,6 +15,13 @@ const dxf=['0','SECTION','2','ENTITIES','0','CIRCLE','8','PIPE','10','0','20','0
 r=G.parseDXF(dxf);close(r.layers.find(x=>x.layer==='PIPE').area_drawing_units2,Math.PI);close(r.layers.find(x=>x.layer==='PLATE').area_drawing_units2,2);
 const ifc="#1=IFCCARTESIANPOINTLIST3D(((0.,0.,0.),(1.,0.,0.),(0.,1.,0.)));\n#2=IFCTRIANGULATEDFACESET(#1,$,.T.,((1,2,3)),$);";
 const ifcm=G.parseIFC(ifc);assert.equal(ifcm.length,1);r=G.meshMetrics(ifcm[0].vertices,ifcm[0].faces);close(r.area_m2,.5);
+const step="#1=COORDINATES_LIST('',((0.,0.,0.),(1.,0.,0.),(0.,1.,0.)));\n#2=TRIANGULATED_FACE_SET('',#1,.T.,((1,2,3)));";
+const stp=G.parseSTEP(step);close(G.meshMetrics(stp[0].vertices,stp[0].faces).area_m2,.5);
+const ifcp="#1=IFCCARTESIANPOINTLIST3D(((0.,0.,0.),(1.,0.,0.),(1.,1.,0.),(0.,1.,0.)));\n#2=IFCINDEXEDPOLYGONALFACE(((1,2,3,4)));\n#3=IFCPOLYGONALFACESET(#1,.T.,(#2),$);";
+const ip=G.parseIFC(ifcp);close(G.meshMetrics(ip[0].vertices,ip[0].faces).area_m2,1);
+const binary=new ArrayBuffer(134),view=new DataView(binary);view.setUint32(80,1,true);
+[[0,0,0],[1,0,0],[0,1,0]].forEach((v,i)=>{const o=96+i*12;view.setFloat32(o,v[0],true);view.setFloat32(o+4,v[1],true);view.setFloat32(o+8,v[2],true);});
+const bs=G.parseSTL(binary)[0];close(G.meshMetrics(bs.vertices,bs.faces).area_m2,.5);
 const csv='x1,y1,z1,x2,y2,z2,x3,y3,z3\n0,0,0,1,0,0,0,1,0';
 r=G.parseCSV(csv)[0];close(G.meshMetrics(r.vertices,r.faces).area_m2,.5);
 r=G.coatingEstimate(100,{dft_um:100,volume_solids_pct:50,transfer_efficiency_pct:50,loss_pct:10,coats:2});close(r.theoretical_l,40);close(r.after_transfer_l,80);close(r.procurement_l,88);
