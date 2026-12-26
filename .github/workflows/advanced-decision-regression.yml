@@ -21,6 +21,8 @@ on:
     branches: [main]
     paths:
       - 'materials/advanced-mcda.js'
+      - 'engineering-calculators.html'
+      - 'cad-bim-takeoff.html'
       - 'tests/result-transfer.test.cjs'
       - 'assets/js/result-transfer.js'
       - 'materials/advanced-mcda.html'
