@@ -53,18 +53,19 @@ function makePayload(source,title,inputs,result,primaryOnly,meta){
  const payload={schema:SCHEMA,createdAt:new Date().toISOString(),source:String(source||"QC calculator"),title:String(title||""),primary:{value:v,unit,quantity:(meta&&meta.quantity)||"",dimension:(unitInfo(unit)||{}).d||"unknown"},inputs:primaryOnly?{}:(inputs||{}),result:primaryOnly?{value:v,unit}:r,meta:meta||{},integrity:{numericFinite:true,unitDeclared:!!unit}};
  return payload;
 }
+function parsePlainNumber(text){
+ const raw=String(text).trim(),match=raw.match(/\s+([A-Za-zµ°²³/%·]+)$/u);
+ const n=numeric(raw.replace(/\s+[A-Za-zµ°²³/%·]+$/u,""));
+ if(!Number.isFinite(n))throw new Error("Clipboard is neither a valid QC data package nor a plain number.");
+ return {schema:"plain-number",source:"External clipboard",primary:{value:n,unit:match?match[1]:""},inputs:{},result:{value:n}};
+}
 function parsePayload(text){
- let obj;try{obj=JSON.parse(String(text));}catch(_){
-  const n=numeric(String(text).trim().replace(/\s+[A-Za-zµ°²³/%·]+$/u,""));
-  if(!Number.isFinite(n))throw new Error("Clipboard is neither a valid QC data package nor a plain number.");
-  const match=String(text).trim().match(/\s+([A-Za-zµ°²³/%·]+)$/u);
-  return {schema:"plain-number",source:"External clipboard",primary:{value:n,unit:match?match[1]:""},inputs:{},result:{value:n}};
- }
+ let obj;try{obj=JSON.parse(String(text));}catch(_){return parsePlainNumber(text);}
  if(obj&&/^masa-qc-result\/v[12]$/.test(obj.schema)&&obj.primary&&Number.isFinite(numeric(obj.primary.value))){
   if(obj.schema==="masa-qc-result/v1")obj.schema=SCHEMA;
   return obj;
  }
- throw new Error("Unsupported or incomplete engineering data package.");
+ return parsePlainNumber(text);
 }
 async function write(text){if(!root.navigator?.clipboard?.writeText)throw new Error("Clipboard write is unavailable. Use HTTPS or localhost and grant clipboard permission.");await root.navigator.clipboard.writeText(text);}
 async function read(){if(!root.navigator?.clipboard?.readText)throw new Error("Clipboard read is unavailable. Use HTTPS or localhost and grant clipboard permission.");return root.navigator.clipboard.readText();}
