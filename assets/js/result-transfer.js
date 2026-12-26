@@ -87,7 +87,11 @@ function resultFields(p){
  const out=[{key:"primary",label:"Primary result",value:p.primary.value,unit:p.primary.unit}];
  const r=p.result||{};
  for(const [k,v] of Object.entries(r)){if(k==="value"||k==="unit"||k==="extra"||k==="notes"||k==="formula")continue;if(Number.isFinite(numeric(v)))out.push({key:k,label:k,value:numeric(v),unit:""});}
- for(const [k,v] of Object.entries(r.extra||{}))if(Number.isFinite(numeric(v)))out.push({key:"extra."+k,label:"Extra · "+k,value:numeric(v),unit:""});
+ for(const [k,v] of Object.entries(r.extra||{}))if(Number.isFinite(numeric(v))){
+  const unit=/(?:^|_)(m2|m3|mm2|mm3|um|micron|kg|L|kpa|mpa|c)$/i.exec(k)?.[1]||"";
+  const normalized=({m2:"m²",m3:"m³",mm2:"mm²",mm3:"mm³",um:"µm",micron:"µm",kpa:"kPa",mpa:"MPa",c:"°C"})[unit.toLowerCase()]||unit;
+  out.push({key:"extra."+k,label:"Extra · "+k,value:numeric(v),unit:normalized});
+ }
  return out;
 }
 async function pasteInto(input){
