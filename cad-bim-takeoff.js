@@ -4,7 +4,8 @@ const EPS=1e-10;
 function finite(n,label){if(!Number.isFinite(n))throw new Error('Invalid numeric value: '+label);return n;}
 function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);}
 function triArea(a,b,c){const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],x=u[1]*v[2]-u[2]*v[1],y=u[2]*v[0]-u[0]*v[2],z=u[0]*v[1]-u[1]*v[0];return .5*Math.hypot(x,y,z);}
-function polygonArea2D(points){let s=0;for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length];s+=a[0]*b[1]-b[0]*a[1];}return Math.abs(s)/2;}
+function signedPolygonArea(points){let s=0;for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length];s+=a[0]*b[1]-b[0]*a[1];}return s/2;}
+function polygonArea2D(points){return Math.abs(signedPolygonArea(points));}
 function polygonPerimeter2D(points){let s=0;for(let i=0;i<points.length;i++)s+=Math.hypot(points[i][0]-points[(i+1)%points.length][0],points[i][1]-points[(i+1)%points.length][1]);return s;}
 function meshMetrics(vertices,faces,scale=1){
  if(!Array.isArray(vertices)||!Array.isArray(faces)||!vertices.length||!faces.length)throw new Error('Mesh has no vertices or faces.');
@@ -45,7 +46,7 @@ function parseDXF(text){
   if(t==='CIRCLE'){const rad=get(r,40)[0],area=Math.PI*rad*rad;if(rad>0)result.entities.push({type:t,layer,area_drawing_units2:area,perimeter_drawing_units:2*Math.PI*rad});}
   else if(t==='ARC'){const rad=get(r,40)[0],a=get(r,50)[0]*Math.PI/180,b=get(r,51)[0]*Math.PI/180,delta=(b-a+2*Math.PI)%(2*Math.PI);if(rad>0)result.entities.push({type:t,layer,length_drawing_units:rad*delta});}
   else if(t==='LINE'){const x1=get(r,10)[0],y1=get(r,20)[0],z1=get(r,30)[0]||0,x2=get(r,11)[0],y2=get(r,21)[0],z2=get(r,31)[0]||0;result.entities.push({type:t,layer,length_drawing_units:Math.hypot(x2-x1,y2-y1,z2-z1)});}
-  else if(t==='LWPOLYLINE'){const xs=get(r,10),ys=get(r,20),flags=get(r,70)[0]||0,closed=(flags&1)!==0,n=Math.min(xs.length,ys.length),pts=Array.from({length:n},(_,i)=>[xs[i],ys[i]]);if(n>=2){let perimeter=0;for(let i=1;i<pts.length;i++)perimeter+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(closed)perimeter+=Math.hypot(pts[0][0]-pts[n-1][0],pts[0][1]-pts[n-1][1]);const area=closed?polygonArea2D(pts):null;result.entities.push({type:t,layer,closed,vertex_count:n,area_drawing_units2:area,perimeter_drawing_units:perimeter,warning:'Bulge arc segments are currently approximated by straight chords.'});}}
+  else if(t==='LWPOLYLINE'){const xs=get(r,10),ys=get(r,20),bulges=get(r,42),flags=get(r,70)[0]||0,closed=(flags&1)!==0,n=Math.min(xs.length,ys.length),pts=Array.from({length:n},(_,i)=>[xs[i],ys[i]]);if(n>=2){let perimeter=0,arcCorrection=0;const segments=closed?n:n-1;for(let i=0;i<segments;i++){const j=(i+1)%n,chord=Math.hypot(pts[j][0]-pts[i][0],pts[j][1]-pts[i][1]),b=bulges[i]||0;if(Math.abs(b)<1e-12)perimeter+=chord;else{const theta=4*Math.atan(b),rad=chord*(1+b*b)/(4*Math.abs(b));perimeter+=rad*Math.abs(theta);arcCorrection+=Math.sign(b)*rad*rad*(theta-Math.sin(theta))/2;}}const area=closed?Math.abs(signedPolygonArea(pts)+arcCorrection):null;result.entities.push({type:t,layer,closed,vertex_count:n,area_drawing_units2:area,perimeter_drawing_units:perimeter,warning:'Bulge arcs are evaluated analytically from DXF group code 42.'});}}
   else if(t==='3DFACE'){const xs=[10,11,12,13].map(c=>get(r,c)[0]),ys=[20,21,22,23].map(c=>get(r,c)[0]),zs=[30,31,32,33].map(c=>get(r,c)[0]||0);const v=xs.map((x,i)=>[x,ys[i],zs[i]]),same=dist(v[2],v[3])<EPS;const a=triArea(v[0],v[1],v[2])+(same?0:triArea(v[0],v[2],v[3]));result.entities.push({type:t,layer,area_drawing_units2:a});}
  }
  const totals={};for(const e of result.entities){const x=totals[e.layer]||(totals[e.layer]={layer:e.layer,area_drawing_units2:0,perimeter_drawing_units:0,length_drawing_units:0,entity_count:0});x.area_drawing_units2+=e.area_drawing_units2||0;x.perimeter_drawing_units+=e.perimeter_drawing_units||0;x.length_drawing_units+=e.length_drawing_units||0;x.entity_count++;}
@@ -133,7 +134,7 @@ if(typeof document!=='undefined'){
  async function loadFiles(fileList){
   const files=[...fileList];if(!files.length)return;byId('status').textContent='Reading '+files.length+' file(s)…';
   for(const file of files){try{const ext=file.name.split('.').pop().toLowerCase();const data=ext==='stl'?await file.arrayBuffer():await file.text();const parsed=MASACADTakeoff.parseFile(file.name,data);addParsed(file,parsed,Number(byId('units').value));}catch(e){byId('status').textContent+='\\n'+file.name+': '+e.message;}}
-  const warn=[];for(const f of state.files){if(f.format==='IFC')warn.push('IFC: only IfcTriangulatedFaceSet entities are evaluated.');if(f.format==='STEP')warn.push('STEP: only tessellated COORDINATES_LIST / TRIANGULATED_FACE_SET entities are evaluated.');if(f.format==='DXF')warn.push('DXF: closed LWPOLYLINE bulges are chord-approximated; 3D solids are not expanded.');}
+  const warn=[];for(const f of state.files){if(f.format==='IFC')warn.push('IFC: only IfcTriangulatedFaceSet entities are evaluated.');if(f.format==='STEP')warn.push('STEP: only tessellated COORDINATES_LIST / TRIANGULATED_FACE_SET entities are evaluated.');if(f.format==='DXF')warn.push('DXF: 3D solids are not expanded; LWPOLYLINE bulge arcs are evaluated analytically.');}
   byId('warnings').textContent=[...new Set(warn)].join(' ');byId('status').textContent='Imported '+state.files.length+' file(s). Verify coordinate units, geometry revision and coating scope before using the take-off.';render();
  }
  function estimate(){
