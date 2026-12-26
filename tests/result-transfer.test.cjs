@@ -9,6 +9,8 @@ assert.equal(t.convert(1000,"mm","m").value,1);
 assert.equal(t.convert(1,"L","m³").value,0.001);
 assert.equal(t.convert(400,"µm","mm").value,0.4);
 assert.ok(Math.abs(t.convert(32,"°F","°C").value)<1e-9);
+assert.ok(Math.abs(t.convert(100,"°C","°F").value-212)<1e-9);
+assert.ok(Math.abs(t.convert(273.15,"K","°C").value)<1e-9);
 assert.throws(()=>t.convert(1,"m²","L"),/Dimension mismatch/);
 assert.throws(()=>t.convert(1,"unknown","m"),/not defined/);
 const result={value:42.5,unit:"L",formula:"test",notes:"test",extra:{applied:40,area_m2:125}};
