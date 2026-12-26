@@ -17,6 +17,8 @@ This repository is intended for GitHub Pages:
 - `tests/advanced-mcda.test.cjs` — numerical regression checks for the advanced decision engine.
 - `.github/workflows/advanced-decision-regression.yml` — pull-request and push validation for the new engine and existing engineering regression suites.
 - `geometry-components.html` — detailed component geometry and paintable surface take-off.
+- `cad-bim-takeoff.html` / `cad-bim-takeoff.js` — offline-first import and surface take-off for DXF entities, IFC4 triangulated face sets, tessellated STEP subsets, OBJ, STL and triangle CSV; topology screening, unit scaling, coating-scope classification, DFT/volume-solids paint estimation and CSV/JSON export.
+- `tests/cad-bim-takeoff.test.cjs` — regression tests for mesh area, closed-shell volume, OBJ/STL/DXF/IFC/CSV import and coating volume estimation.
 - `steel-tables.html` — user-dimensioned steel section properties and standards gateways.
 - `engineering-schematics.html` — equations, engineering schematics, workflows and calculation governance.
 - `engineering.html` — expanded engineering calculator catalogue.
