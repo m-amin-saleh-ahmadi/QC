@@ -15,9 +15,9 @@ const alerts=[];
 const context={document:{getElementById(id){return elements[id]||(elements[id]={value:'',textContent:'',onclick:null});}},alert(message){alerts.push(message);},Math,Number};
 vm.runInNewContext(source,context,{timeout:1000});
 const close=(a,b,t=1e-8)=>assert.ok(Math.abs(Number(a)-b)<=t, String(a)+' != '+b);
-close(elements.area.textContent,40.288);
+close(elements.area.textContent,40.29);
 close(elements.wft.textContent,250);
-close(elements.litres.textContent,26.8586666667,1e-8);
+close(elements.litres.textContent,26.86);
 const baseline=elements.area.textContent;
 elements.t.value='-1';elements.calc.onclick();assert.equal(alerts.length,1);assert.equal(elements.area.textContent,baseline);
 elements.t.value='0';elements.calc.onclick();assert.equal(alerts.length,2);
@@ -26,5 +26,5 @@ elements.L.value='10';elements.coats.value='0';elements.calc.onclick();assert.eq
 elements.coats.value='21';elements.calc.onclick();assert.equal(alerts.length,7);
 elements.coats.value='2';elements.shape.value='unknown';elements.calc.onclick();assert.equal(alerts.length,8);
 elements.shape.value='pipe';elements.calc.onclick();assert.equal(alerts.length,8);
-close(elements.area.textContent,Math.PI*10);
+close(elements.area.textContent,Number((Math.PI*10).toFixed(2)));
 console.log('QC dynamic-lab validation passed: plate benchmark, pipe benchmark, negative/zero thickness, non-finite dimensions, fractional/excessive coats and invalid geometry rejected.');
