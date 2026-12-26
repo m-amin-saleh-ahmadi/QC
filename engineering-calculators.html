@@ -22,7 +22,7 @@ a{color:#9edbd8}footer{border-top:1px solid var(--line);margin-top:24px}
 </style></head>
 <body><button id="qc-lang-toggle" type="button" aria-label="Switch language" style="position:fixed;top:14px;right:14px;z-index:20;padding:9px 13px;border:1px solid #69c5c0;border-radius:9px;background:#121e30;color:#e8f0fa;font-weight:700;cursor:pointer">فارسی</button><header><div class="eyebrow">M.A.S.A. Engineering Intelligence · Scientific workbench</div>
 <h1>M.A.S.A. QC · Coatings & Inspection Engineering</h1><p>Surface preparation · coating application · inspection · steel geometry</p>
-<div class="toolbar"><input id="search" type="search" placeholder="Search calculators by name or ID…" aria-label="Search calculators"><span class="meta">25 interactive calculators · SI-first inputs where applicable</span></div>
+<div class="toolbar"><input id="search" type="search" placeholder="Search calculators by name or ID…" aria-label="Search calculators"><span class="meta">47 interactive calculators · SI-first inputs where applicable</span></div>
 <div class="notice"><strong>Engineering-use notice.</strong> These are transparent screening and educational calculations, not a substitute for project-specific code checks, calibrated models, certified inspection, peer review or approval by the responsible professional. Confirm units, assumptions, boundary conditions and current jurisdictional requirements.</div>
 </header><main><section class="grid" id="grid" aria-live="polite"></section>
 <section class="card" style="margin-top:20px"><h2>Methodology, standards & technical references</h2><p>Use the current adopted edition and verify licensing/availability. A standard's citation here does not imply full implementation of every clause.</p><ul><li><a href="https://www.ampp.org/standards/sc-05-surface-preparation" target="_blank" rel="noopener">AMPP SC 05 — Surface preparation, abrasive media, soluble salts and profile</a></li><li><a href="https://committee.iso.org/standard/59523.html" target="_blank" rel="noopener">ISO 19840 — DFT measurement and acceptance on rough surfaces</a></li><li><a href="https://store.astm.org/d7091-21.html" target="_blank" rel="noopener">ASTM D7091 — Nondestructive dry-film thickness measurement</a></li><li><a href="https://www.ampp.org/standards" target="_blank" rel="noopener">AMPP Standards & Publications catalogue</a></li><li><a href="https://www.itl.nist.gov/div898/handbook/pmc/pmc.htm" target="_blank" rel="noopener">NIST/SEMATECH Engineering Statistics Handbook — SPC, control charts & capability</a></li><li><a href="https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm" target="_blank" rel="noopener">NIST — Process capability indices (Cp, Cpk)</a></li><li><a href="https://www.aiag.org/training-and-resources/manuals/details/MSA-4" target="_blank" rel="noopener">AIAG MSA-4 — Measurement Systems Analysis</a></li><li><a href="https://www.iso.org/standard/58061.html" target="_blank" rel="noopener">ISO 8502-4 — Guidance on estimation of condensation risk</a></li><li><a href="https://doi.org/10.1016/j.jcp.2018.10.045" target="_blank" rel="noopener">Raissi, Perdikaris & Karniadakis (2019), Physics-informed neural networks, Journal of Computational Physics</a></li><li><a href="https://www.nature.com/articles/s42254-021-00314-5" target="_blank" rel="noopener">Karniadakis et al. (2021), Physics-informed machine learning, Nature Reviews Physics</a></li></ul>
@@ -57,14 +57,99 @@ const calculators=[
 {"id":"pinn-loss","title":"PINN composite data–physics loss","fields":[["dataMSE","Data-fit mean squared error",4],["physicsMSE","Physics-residual mean squared error",9],["lambda","Physics-loss weight λ",0.5],["scale","Physics residual scale",1]]},
 {"id":"cure","title":"Arrhenius temperature-shifted cure kinetics","fields":[["temp","Actual coating temperature (°C)",25],["refTemp","Reference temperature (°C)",25],["activation","Apparent activation energy (kJ/mol)",45],["kref","Reference first-order cure rate (1/hour)",0.08],["time","Cure time (hours)",24]]},
 {"id":"modelmetrics","title":"Physics-guided model prediction error metrics","fields":[["n","Number of validation observations",100],["sse","Sum of squared prediction errors",2500],["sae","Sum of absolute prediction errors",350],["sst","Total sum of squares about observed mean",12000]]}
+,
+{"id":"plate-area","title":"Plate — both faces, edges, cut ends & holes","fields":[["L","Plate length (m)",6],["W","Plate width (m)",2],["t","Plate thickness (mm)",12],["holes","Through-holes count",4],["holeD","Hole diameter (mm)",24]]},
+{"id":"pipe-area","title":"Pipe — external, internal & cut-end surface","fields":[["L","Pipe length (m)",12],["OD","Outside diameter (mm)",168.3],["t","Wall thickness (mm)",7.11]]},
+{"id":"tank-area","title":"Storage tank — inner & outer shell, floor and roof","fields":[["D","Tank diameter (m)",21],["H","Shell height (m)",19.5],["t","Shell thickness (mm)",8],["roofRise","Conical roof rise (m)",2],["includeInner","Include internal surfaces (0/1)",1],["includeOuter","Include external surfaces (0/1)",1]]},
+{"id":"cyl-area","title":"Cylinder — complete external and internal surface","fields":[["D","Outside diameter (m)",2],["L","Length / height (m)",5],["includeEnds","Include two ends (0/1)",1]]},
+{"id":"cone-area","title":"Cone — lateral and base surface area","fields":[["D","Base diameter (m)",3],["H","Vertical height (m)",2],["includeBase","Include base (0/1)",1]]},
+{"id":"frustum-area","title":"Conical frustum — lateral and end surfaces","fields":[["D1","Large diameter (m)",4],["D2","Small diameter (m)",2],["H","Axial height (m)",3],["includeEnds","Include both end faces (0/1)",1]]},
+{"id":"sphere-area","title":"Sphere — full surface area","fields":[["D","Sphere diameter (m)",3]]},
+{"id":"box-area","title":"Rectangular enclosure — all six faces","fields":[["L","Length (m)",4],["W","Width (m)",3],["H","Height (m)",2],["faces","Coated face count (1–6)",6]]},
+{"id":"ibeam-area","title":"I / H beam — full section perimeter coating area","fields":[["B","Flange width B (mm)",200],["H","Overall depth H (mm)",300],["tf","Flange thickness tf (mm)",15],["tw","Web thickness tw (mm)",8],["L","Member length (m)",6],["ends","Coat cut ends (0/1)",1]]},
+{"id":"channel-area","title":"Channel / U-section — full exposed perimeter","fields":[["B","Flange width B (mm)",75],["H","Overall depth H (mm)",150],["tf","Flange thickness tf (mm)",10],["tw","Web thickness tw (mm)",8],["L","Member length (m)",6],["ends","Coat cut ends (0/1)",1]]},
+{"id":"angle-area","title":"Equal / unequal angle — full exposed perimeter","fields":[["A","Leg A (mm)",100],["B","Leg B (mm)",75],["t","Thickness (mm)",8],["L","Member length (m)",6],["ends","Coat cut ends (0/1)",1]]},
+{"id":"rhs-area","title":"SHS / RHS / box section — external & internal","fields":[["B","Outside width (mm)",100],["H","Outside depth (mm)",150],["t","Wall thickness (mm)",6],["L","Member length (m)",6],["scope","Surface scope: 1 external, 2 internal, 3 both",3],["ends","Coat cut ends (0/1)",1]]},
+{"id":"tbar-area","title":"T-section — full exposed perimeter","fields":[["B","Flange width (mm)",150],["H","Overall depth (mm)",150],["tf","Flange thickness (mm)",12],["tw","Web thickness (mm)",8],["L","Member length (m)",6],["ends","Coat cut ends (0/1)",1]]},
+{"id":"roundbar-area","title":"Solid round bar / rod — lateral & end surfaces","fields":[["D","Bar diameter (mm)",25],["L","Bar length (m)",6],["ends","Coat both ends (0/1)",1]]},
+{"id":"flatbar-area","title":"Flat bar — all four long faces and cut ends","fields":[["W","Bar width (mm)",50],["t","Bar thickness (mm)",8],["L","Bar length (m)",6],["ends","Coat both ends (0/1)",1]]},
+{"id":"hexbar-area","title":"Hexagonal bar — six faces and cut ends","fields":[["AF","Across-flats dimension (mm)",30],["L","Bar length (m)",6],["ends","Coat both ends (0/1)",1]]},
+{"id":"flange-area","title":"Pipe flange — faces, rim, bore & bolt holes","fields":[["OD","Flange outside diameter (mm)",300],["ID","Bore diameter (mm)",100],["T","Flange thickness (mm)",25],["n","Number of bolt holes",8],["holeD","Bolt-hole diameter (mm)",22]]},
+{"id":"elbow-area","title":"Pipe elbow — curved internal & external surfaces","fields":[["OD","Pipe outside diameter (mm)",114.3],["t","Pipe wall thickness (mm)",6],["R","Elbow centreline radius (mm)",152.4],["angle","Bend angle (degrees)",90]]},
+{"id":"bolt-area","title":"Bolt & hex nut — estimated exposed surface","fields":[["d","Bolt shank diameter (mm)",20],["L","Exposed shank length (mm)",60],["s","Hex head / nut across flats (mm)",30],["h","Head height (mm)",13],["includeThread","Thread area factor (1.0–1.3)",1.1]]},
+{"id":"grating-area","title":"Bar grating — bearing bars and cross rods","fields":[["L","Panel length (m)",3],["W","Panel width (m)",1],["nb","Number of bearing bars",20],["bb","Bearing bar width (mm)",5],["tb","Bearing bar depth (mm)",30],["nc","Number of cross rods",10],["dc","Cross rod diameter (mm)",6]]},
+{"id":"ellip-head-area","title":"2:1 ellipsoidal tank head — curved surface","fields":[["D","Head outside diameter (m)",3],["n","Number of heads",2]]},
+{"id":"cone-roof-area","title":"Tank shell + conical roof + flat bottom","fields":[["D","Tank diameter (m)",10],["H","Shell height (m)",8],["rise","Roof rise (m)",1.5],["bottom","Include bottom plate (0/1)",1]]}
 ];
 const grid=document.getElementById("grid");
-const qcCustomIds=new Set(["paint","dewpoint","cpk","ppk","imr","pchart","xbarr","ewma","grr","dpmo","yield","pinn-dft","pinn-loss","cure","modelmetrics"]);
+const qcCustomIds=new Set(["plate-area","pipe-area","tank-area","cyl-area","cone-area","frustum-area","sphere-area","box-area","ibeam-area","channel-area","angle-area","rhs-area","tbar-area","roundbar-area","flatbar-area","hexbar-area","flange-area","elbow-area","bolt-area","grating-area","ellip-head-area","cone-roof-area","paint","dewpoint","cpk","ppk","imr","pchart","xbarr","ewma","grr","dpmo","yield","pinn-dft","pinn-loss","cure","modelmetrics"]);
 function qcCalculate(id,v){
  const num=k=>{const x=Number(v[k]);if(!Number.isFinite(x))throw new Error("Invalid numeric input: "+k);return x};
  const pos=k=>{const x=num(k);if(x<=0)throw new Error(k+" must be greater than zero");return x}; const nonneg=k=>{const x=num(k);if(x<0)throw new Error(k+" cannot be negative");return x};
  const pct=k=>{const x=num(k);if(x<0||x>100)throw new Error(k+" must be between 0 and 100");return x/100};
  switch(id){
+
+ case "plate-area":{
+  const L=pos("L"),W=pos("W"),t=pos("t")/1000,n=num("holes"),d=pos("holeD")/1000;
+  if(!Number.isInteger(n)||n<0||n>10000||d>=Math.min(L,W)||n*Math.PI*d*d/4>L*W)throw new Error("Check hole count/diameter and plate dimensions");
+  const faces=2*(L*W-n*Math.PI*d*d/4),edges=2*(L+W)*t+n*Math.PI*d*t,area=faces+edges;
+  return {value:area,unit:"m² total paintable area",formula:"A = 2(LW − nπd²/4) + 2(L+W)t + nπdt",notes:"Counts both broad faces, four outer edges and cylindrical walls of through-holes. Assumes through-holes and coating on all listed faces; countersinks, bevels, welds and masked areas are excluded.",extra:{bothFaces_m2:faces,outerEdgesAndHoleWalls_m2:edges}};
+ }
+ case "pipe-area":{
+  const L=pos("L"),OD=pos("OD")/1000,t=pos("t")/1000,ID=OD-2*t;if(ID<=0)throw new Error("Wall thickness must be less than half the outside diameter");
+  const ext=Math.PI*OD*L,int=Math.PI*ID*L,ends=2*Math.PI*(OD*OD-ID*ID)/4;
+  return {value:ext+int+ends,unit:"m² total (outside + inside + ends)",formula:"A = πOD·L + πID·L + 2[π(OD²−ID²)/4]; ID=OD−2t",notes:"Reports both external and internal wetted/coated surfaces plus two annular cut ends. Use only the relevant scope if the pipe is externally coated only or internal access is unavailable.",extra:{external_m2:ext,internal_m2:int,cutEnds_m2:ends,insideDiameter_mm:ID*1000}};
+ }
+ case "tank-area":{
+  const D=pos("D"),H=pos("H"),t=pos("t")/1000,rise=pos("roofRise"),ii=num("includeInner"),oo=num("includeOuter");if(![0,1].includes(ii)||![0,1].includes(oo)||ii+oo===0||D<=2*t)throw new Error("Select inner and/or outer scope; verify tank dimensions");
+  const Do=D,Di=D-2*t,Ho=H,Hi=H-2*t,roofOuter=Math.PI*(Do/2)*Math.sqrt((Do/2)**2+rise**2),roofInner=Math.PI*(Di/2)*Math.sqrt((Di/2)**2+rise**2),floorOuter=Math.PI*Do*Do/4,floorInner=Math.PI*Di*Di/4,outerShell=Math.PI*Do*Ho,innerShell=Math.PI*Di*Hi;
+  const outer=outerShell+roofOuter+floorOuter,inner=innerShell+roofInner+floorInner,total=oo*outer+ii*inner;
+  return {value:total,unit:"m² selected tank surface",formula:"A = scope×[πD·H + π(D/2)√((D/2)²+hroof²) + πD²/4]; internal uses ID≈D−2t",notes:"Geometric estimate for cylindrical shell with conical roof and flat bottom; internal dimensions use a uniform-wall approximation. Excludes nozzles, manways, legs, stiffeners, roof rafters, annular plates, lap joints, weld profiles and appurtenances. For procurement, add separately measured attachments and use as-built dimensions.",extra:{external_m2:outer,internal_m2:inner,outerShell_m2:outerShell,innerShell_m2:innerShell}};
+ }
+ case "cyl-area":{
+  const D=pos("D"),L=pos("L"),ends=num("includeEnds");if(![0,1].includes(ends))throw new Error("includeEnds must be 0 or 1");const side=Math.PI*D*L,end=ends*Math.PI*D*D/2;return {value:side+end,unit:"m²",formula:"A = πDL + e·πD²/2",notes:"Solid cylinder approximation. For hollow pipe or vessel shells, use the dedicated pipe/tank calculator.",extra:{lateral_m2:side,endFaces_m2:end}};
+ }
+ case "cone-area":{
+  const D=pos("D"),H=pos("H"),base=num("includeBase");if(![0,1].includes(base))throw new Error("includeBase must be 0 or 1");const r=D/2,s=Math.hypot(r,H),lat=Math.PI*r*s,b=base*Math.PI*r*r;return {value:lat+b,unit:"m²",formula:"A = πr√(r²+h²) + eπr²",notes:"Right circular cone with a sharp apex; exclude base when it is open or not coated.",extra:{lateral_m2:lat,base_m2:b,slantHeight_m:s}};
+ }
+ case "frustum-area":{
+  const D1=pos("D1"),D2=pos("D2"),H=pos("H"),ends=num("includeEnds");if(D1<=D2||![0,1].includes(ends))throw new Error("Require D1>D2 and includeEnds 0 or 1");const R=D1/2,r=D2/2,s=Math.hypot(H,R-r),lat=Math.PI*(R+r)*s,e=ends*Math.PI*(R*R+r*r);return {value:lat+e,unit:"m²",formula:"A = π(R+r)√[h²+(R−r)²] + eπ(R²+r²)",notes:"Right circular conical frustum. End faces are included only when selected.",extra:{lateral_m2:lat,endFaces_m2:e,slantHeight_m:s}};
+ }
+ case "sphere-area":{const D=pos("D");return {value:Math.PI*D*D,unit:"m²",formula:"A = 4πr² = πD²",notes:"Full spherical surface; no openings, supports or attachments."};}
+ case "box-area":{
+  const L=pos("L"),W=pos("W"),H=pos("H"),f=num("faces");if(!Number.isInteger(f)||f<1||f>6)throw new Error("Face count must be an integer from 1 to 6");const a=[L*W,L*W,L*H,L*H,W*H,W*H].sort((a,b)=>b-a),sum=a.slice(0,f).reduce((x,y)=>x+y,0);return {value:sum,unit:"m²",formula:"A = sum of selected face pairs: 2LW + 2LH + 2WH (all six)",notes:"For fewer than six faces, the calculator selects the largest face areas; use all-six mode for a complete closed enclosure. Define actual face selection separately for openings and masked faces.",extra:{allSixFaces_m2:2*(L*W+L*H+W*H),selectedFaceCount:f}};
+ }
+ case "ibeam-area":case "channel-area":case "angle-area":case "rhs-area":case "tbar-area":{
+  const L=pos("L"),ends=num("ends");if(![0,1].includes(ends))throw new Error("ends must be 0 or 1");let P=0,Acs=0,innerP=0;
+  if(id==="ibeam-area"){const B=pos("B")/1000,H=pos("H")/1000,tf=pos("tf")/1000,tw=pos("tw")/1000;if(2*tf>=H||tw>=B)throw new Error("Invalid I-section dimensions");P=4*B+2*H-2*tw;Acs=2*B*tf+tw*(H-2*tf);}
+  if(id==="channel-area"){const B=pos("B")/1000,H=pos("H")/1000,tf=pos("tf")/1000,tw=pos("tw")/1000;if(2*tf>=H||tw>=B)throw new Error("Invalid channel dimensions");P=4*B+2*H-2*tw;Acs=2*B*tf+tw*(H-2*tf);}
+  if(id==="angle-area"){const A=pos("A")/1000,B=pos("B")/1000,t=pos("t")/1000;if(t>=Math.min(A,B))throw new Error("Thickness must be smaller than both legs");P=2*(A+B);Acs=t*(A+B-t);}
+  if(id==="rhs-area"){const B=pos("B")/1000,H=pos("H")/1000,t=pos("t")/1000,scope=num("scope");if(2*t>=Math.min(B,H)||![1,2,3].includes(scope))throw new Error("Invalid RHS dimensions or scope");const Bo=B-2*t,Ho=H-2*t;P=2*(B+H);innerP=2*(Bo+Ho);Acs=B*H-Bo*Ho;const ext=P*L,int=innerP*L,endsArea=ends?2*Acs:0,total=scope===1?ext+endsArea/2:scope===2?int:ext+int+endsArea;return {value:total,unit:"m²",formula:"Aext=Pext·L; Aint=Pint·L; Aends=2Asteel (when selected)",notes:"Sharp-corner thin-wall RHS approximation. Corner radii, weld seams and exact manufactured section properties are not included. Internal coating assumes full access and open ends.",extra:{external_m2:ext,internal_m2:int,cutEnds_m2:endsArea,steelCrossSection_m2:Acs}};}
+  if(id==="tbar-area"){const B=pos("B")/1000,H=pos("H")/1000,tf=pos("tf")/1000,tw=pos("tw")/1000;if(tf>=H||tw>=B)throw new Error("Invalid T-section dimensions");P=2*B+2*H-2*tw;Acs=B*tf+tw*(H-tf);}
+  const side=P*L,end=ends?2*Acs:0;return {value:side+end,unit:"m²",formula:"Apaint ≈ Pexposed·L + e·2Asection",notes:"Ideal sharp-corner cross-section approximation. Rolled root/toe radii, taper, welds, copes, end plates, stiffeners, bolts and attached components are excluded. For final coating take-off, use exact section tables or fabrication/CAD geometry.",extra:{sectionPerimeter_m:P,memberLength_m:L,lateral_m2:side,endFaces_m2:end}};
+ }
+ case "roundbar-area":{const D=pos("D")/1000,L=pos("L"),e=num("ends");if(![0,1].includes(e))throw new Error("ends must be 0 or 1");const side=Math.PI*D*L,end=e*Math.PI*D*D/2;return {value:side+end,unit:"m²",formula:"A = πDL + eπD²/2",notes:"Smooth round bar approximation; ribbed/deformed bars require a measured or specified surface-area multiplier.",extra:{lateral_m2:side,endFaces_m2:end}};}
+ case "flatbar-area":{const W=pos("W")/1000,t=pos("t")/1000,L=pos("L"),e=num("ends");if(t>=W||![0,1].includes(e))throw new Error("Check flat-bar dimensions");const side=2*(W+t)*L,end=e*2*W*t;return {value:side+end,unit:"m²",formula:"A = 2(W+t)L + e·2Wt",notes:"Both broad faces, both long edges and optional two cut ends.",extra:{longFacesAndEdges_m2:side,cutEnds_m2:end}};}
+ case "hexbar-area":{const af=pos("AF")/1000,L=pos("L"),e=num("ends");if(![0,1].includes(e))throw new Error("ends must be 0 or 1");const P=2*Math.sqrt(3)*af,Acs=Math.sqrt(3)*af*af/2,side=P*L,end=e*2*Acs;return {value:side+end,unit:"m²",formula:"P=2√3·AF; Apaint=P·L + e·2(√3/2·AF²)",notes:"Regular hexagonal bar using across-flats dimension; chamfers and rounded corners excluded.",extra:{lateral_m2:side,endFaces_m2:end}};}
+ case "flange-area":{
+  const OD=pos("OD")/1000,ID=pos("ID")/1000,T=pos("T")/1000,n=num("n"),d=pos("holeD")/1000;if(ID>=OD||!Number.isInteger(n)||n<0||n>100||n*Math.PI*d*d/4>=Math.PI*(OD*OD-ID*ID)/4)throw new Error("Check flange and bolt-hole dimensions");const face=2*(Math.PI*(OD*OD-ID*ID)/4-n*Math.PI*d*d/4),rim=Math.PI*OD*T,bore=Math.PI*ID*T,holes=n*Math.PI*d*T;return {value:face+rim+bore+holes,unit:"m²",formula:"A=2[Aannulus−nπd²/4]+πOD·T+πID·T+nπd·T",notes:"Both flange faces, outside rim, bore wall and through bolt-hole walls. Excludes raised face/groove details, hub, weld neck, gasket contact and bolt heads/nuts.",extra:{faces_m2:face,outerRim_m2:rim,bore_m2:bore,boltHoleWalls_m2:holes}};
+ }
+ case "elbow-area":{
+  const OD=pos("OD")/1000,t=pos("t")/1000,R=pos("R")/1000,ang=pos("angle")*Math.PI/180,ID=OD-2*t;if(ID<=0||ang>2*Math.PI||R<=OD/2)throw new Error("Check elbow dimensions; centreline radius must exceed pipe radius");const ext=2*Math.PI*(OD/2)*R*ang,int=2*Math.PI*(ID/2)*R*ang,ends=2*Math.PI*(OD*OD-ID*ID)/4;return {value:ext+int+ends,unit:"m² (inside + outside + ends)",formula:"Acurved = 2πrpipe·(Rcentre·θ); add two annular ends",notes:"Ideal constant-radius toroidal elbow. Does not include tangent lengths, weld beads, socket ends, ovality, segmented mitres or fittings. Internal coating assumes access.",extra:{external_m2:ext,internal_m2:int,cutEnds_m2:ends}};
+ }
+ case "bolt-area":{
+  const d=pos("d")/1000,L=pos("L")/1000,s=pos("s")/1000,h=pos("h")/1000,f=pos("includeThread");if(f<1||f>1.3||s<=d)throw new Error("Thread factor must be 1.0–1.3 and head AF must exceed shank diameter");const shank=Math.PI*d*L*f,headPer=2*Math.sqrt(3)*s,headSide=headPer*h,headTop=Math.sqrt(3)*s*s/2,area=shank+headSide+headTop;return {value:area,unit:"m² per bolt (estimated)",formula:"A≈πdL·fthread + Phex·h + Ahex",notes:"Approximation for one exposed bolt with hex head. Excludes underside bearing face, nut, washer, detailed thread profile and masked contact surfaces; model bolt/nut/washer separately where critical.",extra:{shank_m2:shank,headSides_m2:headSide,headTop_m2:headTop}};
+ }
+ case "grating-area":{
+  const L=pos("L"),W=pos("W"),nb=pos("nb"),bb=pos("bb")/1000,tb=pos("tb")/1000,nc=pos("nc"),dc=pos("dc")/1000;if(!Number.isInteger(nb)||!Number.isInteger(nc)||nb<1||nc<0)throw new Error("Bar counts must be non-negative integers and bearing bars ≥1");const bearing=nb*2*(bb+tb)*L,cross=nc*Math.PI*dc*W,ends=nb*2*bb*tb+nc*2*Math.PI*(dc/2)**2;return {value:bearing+cross+ends,unit:"m² approximate exposed bar area",formula:"A≈Nb·2(bb+tb)L + Nc·πdcW + exposed cut-end areas",notes:"Idealized rectangular bearing bars plus round cross rods. Subtract weld/contact occlusion and include banding bars, support steel, clips and toe plates separately. Actual grating orientation and bar count must match shop drawings.",extra:{bearingBars_m2:bearing,crossRods_m2:cross,approxCutEnds_m2:ends}};
+ }
+ case "ellip-head-area":{
+  const D=pos("D"),n=pos("n");if(!Number.isInteger(n)||n<1||n>10)throw new Error("Head count must be an integer 1–10");const a=D/2,b=D/4,e=Math.sqrt(1-(b*b)/(a*a)),one=Math.PI*a*a*(1+((1-e*e)/e)*Math.atanh(e));return {value:one*n,unit:"m² curved area",formula:"Ahalf-oblate = πa²[1+(1−e²)/e·atanh(e)], a=D/2, b=D/4, e=√(1−b²/a²)",notes:"Ideal 2:1 ellipsoidal head modelled as half an oblate spheroid. Excludes straight flange, weld seam, nozzle openings, knuckle deviations and thickness effects. Verify actual head profile/drawing.",extra:{areaPerHead_m2:one,headCount:n}};
+ }
+ case "cone-roof-area":{
+  const D=pos("D"),H=pos("H"),rise=pos("rise"),bottom=num("bottom");if(![0,1].includes(bottom))throw new Error("bottom must be 0 or 1");const shell=Math.PI*D*H,roof=Math.PI*(D/2)*Math.hypot(D/2,rise),floor=bottom*Math.PI*D*D/4;return {value:shell+roof+floor,unit:"m² external area",formula:"A=πDH + πR√(R²+hroof²) + eπR²",notes:"External shell, conical roof and optional flat bottom. No internal area or attachments. For internal/external tank scope use the tank-area calculator.",extra:{shell_m2:shell,conicalRoof_m2:roof,bottom_m2:floor}};
+ }
+
  case "paint":{
   const area=pos("area"),dft=pos("dft"),coats=pos("coats"),vs=pct("vs"),te=pct("te"),allow=pct("allowance"),line=num("lineLoss");
   if(!Number.isInteger(coats)||coats<1||coats>20)throw new Error("Coats must be an integer from 1 to 20");
@@ -254,7 +339,7 @@ const dict={
 "Sum of absolute prediction errors":"مجموع قدرمطلق خطاهای پیش‌بینی",
 "Total sum of squares about observed mean":"مجموع مربعات کل حول میانگین مشاهده‌شده",
 "Scientific workbench":"محیط محاسبات علمی",
-"25 interactive calculators · SI-first inputs where applicable":"۲۲ ماشین‌حساب تعاملی · اولویت با واحدهای SI"
+"25 interactive calculators · SI-first inputs where applicable":"۴۷ ماشین‌حساب تعاملی · اولویت با واحدهای SI"
 ,
 "M.A.S.A. Engineering Intelligence · Scientific workbench":"هوشمندی مهندسی M.A.S.A. · محیط محاسبات علمی",
 "M.A.S.A. QC · Coatings & Inspection Engineering":"M.A.S.A. QC · مهندسی پوشش و بازرسی",
@@ -312,6 +397,94 @@ const dict={
 "Calculate":"محاسبه",
 "Enter values and calculate to display the result, governing equation and assumptions.":"مقادیر را وارد و محاسبه کنید تا نتیجه، رابطه حاکم و فرضیات نمایش داده شوند.",
 "Scientific workbench":"محیط محاسبات علمی"
+"Plate — both faces, edges, cut ends & holes":"ورق فولادی — دو رو، لبه‌ها، برش‌ها و سوراخ‌ها",
+"Pipe — external, internal & cut-end surface":"لوله — سطح خارجی، داخلی و انتهای برش",
+"Storage tank — inner & outer shell, floor and roof":"مخزن ذخیره — پوسته داخلی و خارجی، کف و سقف",
+"Cylinder — complete external and internal surface":"استوانه — سطح کامل خارجی و داخلی",
+"Cone — lateral and base surface area":"مخروط — سطح جانبی و قاعده",
+"Conical frustum — lateral and end surfaces":"مخروط ناقص — سطح جانبی و دو انتها",
+"Sphere — full surface area":"کره — مساحت کل سطح",
+"Rectangular enclosure — all six faces":"محفظه مکعب‌مستطیلی — هر شش وجه",
+"I / H beam — full section perimeter coating area":"تیرآهن I/H — رنگ‌آمیزی کل محیط مقطع",
+"Channel / U-section — full exposed perimeter":"مقطع ناودانی/U — کل محیط در معرض",
+"Equal / unequal angle — full exposed perimeter":"نبشی بال مساوی/نامساوی — کل محیط",
+"SHS / RHS / box section — external & internal":"مقاطع قوطی SHS/RHS — سطح خارجی و داخلی",
+"T-section — full exposed perimeter":"مقطع T — کل محیط در معرض",
+"Solid round bar / rod — lateral & end surfaces":"میلگرد/میله گرد توپر — سطح جانبی و انتها",
+"Flat bar — all four long faces and cut ends":"تسمه — چهار وجه طولی و انتهای برش",
+"Hexagonal bar — six faces and cut ends":"میله شش‌گوش — شش وجه و انتهای برش",
+"Pipe flange — faces, rim, bore & bolt holes":"فلنج لوله — وجوه، محیط، سوراخ مرکزی و پیچ‌ها",
+"Pipe elbow — curved internal & external surfaces":"زانویی لوله — سطوح منحنی داخلی و خارجی",
+"Bolt & hex nut — estimated exposed surface":"پیچ و مهره شش‌گوش — سطح تخمینی در معرض",
+"Bar grating — bearing bars and cross rods":"گریتینگ — تسمه‌های باربر و میلگردهای رابط",
+"2:1 ellipsoidal tank head — curved surface":"عدسی بیضوی ۲:۱ مخزن — سطح منحنی",
+"Tank shell + conical roof + flat bottom":"پوسته مخزن + سقف مخروطی + کف تخت",
+"Plate length (m)":"طول ورق (متر)",
+"Plate width (m)":"عرض ورق (متر)",
+"Plate thickness (mm)":"ضخامت ورق (میلی‌متر)",
+"Through-holes count":"تعداد سوراخ‌های عبوری",
+"Hole diameter (mm)":"قطر سوراخ (میلی‌متر)",
+"Pipe length (m)":"طول لوله (متر)",
+"Outside diameter (mm)":"قطر خارجی (میلی‌متر)",
+"Wall thickness (mm)":"ضخامت جداره (میلی‌متر)",
+"Tank diameter (m)":"قطر مخزن (متر)",
+"Shell height (m)":"ارتفاع پوسته (متر)",
+"Shell thickness (mm)":"ضخامت پوسته (میلی‌متر)",
+"Conical roof rise (m)":"ارتفاع سقف مخروطی (متر)",
+"Include internal surfaces (0/1)":"احتساب سطوح داخلی (۰/۱)",
+"Include external surfaces (0/1)":"احتساب سطوح خارجی (۰/۱)",
+"Length / height (m)":"طول / ارتفاع (متر)",
+"Include two ends (0/1)":"احتساب دو انتها (۰/۱)",
+"Base diameter (m)":"قطر قاعده (متر)",
+"Vertical height (m)":"ارتفاع قائم (متر)",
+"Include base (0/1)":"احتساب قاعده (۰/۱)",
+"Large diameter (m)":"قطر بزرگ (متر)",
+"Small diameter (m)":"قطر کوچک (متر)",
+"Axial height (m)":"ارتفاع محوری (متر)",
+"Include both end faces (0/1)":"احتساب هر دو سطح انتهایی (۰/۱)",
+"Sphere diameter (m)":"قطر کره (متر)",
+"Width (m)":"عرض (متر)",
+"Height (m)":"ارتفاع (متر)",
+"Coated face count (1–6)":"تعداد وجوه رنگ‌شونده (۱ تا ۶)",
+"Flange width B (mm)":"عرض بال B (میلی‌متر)",
+"Overall depth H (mm)":"ارتفاع کل H (میلی‌متر)",
+"Flange thickness tf (mm)":"ضخامت بال tf (میلی‌متر)",
+"Web thickness tw (mm)":"ضخامت جان tw (میلی‌متر)",
+"Member length (m)":"طول عضو (متر)",
+"Coat cut ends (0/1)":"رنگ‌آمیزی انتهای برش (۰/۱)",
+"Leg A (mm)":"بال A (میلی‌متر)",
+"Leg B (mm)":"بال B (میلی‌متر)",
+"Outside width (mm)":"عرض خارجی (میلی‌متر)",
+"Outside depth (mm)":"ارتفاع خارجی (میلی‌متر)",
+"Surface scope: 1 external, 2 internal, 3 both":"دامنه سطح: ۱ خارجی، ۲ داخلی، ۳ هر دو",
+"Bar diameter (mm)":"قطر میله (میلی‌متر)",
+"Bar width (mm)":"عرض تسمه (میلی‌متر)",
+"Bar thickness (mm)":"ضخامت تسمه (میلی‌متر)",
+"Bar length (m)":"طول میله (متر)",
+"Coat both ends (0/1)":"رنگ‌آمیزی دو انتها (۰/۱)",
+"Across-flats dimension (mm)":"فاصله دو سطح موازی (میلی‌متر)",
+"Flange outside diameter (mm)":"قطر خارجی فلنج (میلی‌متر)",
+"Bore diameter (mm)":"قطر سوراخ مرکزی (میلی‌متر)",
+"Flange thickness (mm)":"ضخامت فلنج (میلی‌متر)",
+"Number of bolt holes":"تعداد سوراخ پیچ",
+"Elbow centreline radius (mm)":"شعاع خط مرکزی زانویی (میلی‌متر)",
+"Bend angle (degrees)":"زاویه خم (درجه)",
+"Bolt shank diameter (mm)":"قطر ساق پیچ (میلی‌متر)",
+"Exposed shank length (mm)":"طول نمایان ساق (میلی‌متر)",
+"Hex head / nut across flats (mm)":"فاصله دو سطح موازی سرپیچ/مهره (میلی‌متر)",
+"Head height (mm)":"ارتفاع سرپیچ (میلی‌متر)",
+"Thread area factor (1.0–1.3)":"ضریب سطح رزوه (۱ تا ۱٫۳)",
+"Panel length (m)":"طول پنل (متر)",
+"Panel width (m)":"عرض پنل (متر)",
+"Number of bearing bars":"تعداد تسمه‌های باربر",
+"Bearing bar width (mm)":"عرض تسمه باربر (میلی‌متر)",
+"Bearing bar depth (mm)":"ارتفاع تسمه باربر (میلی‌متر)",
+"Number of cross rods":"تعداد میلگردهای رابط",
+"Cross rod diameter (mm)":"قطر میلگرد رابط (میلی‌متر)",
+"Head outside diameter (m)":"قطر خارجی عدسی (متر)",
+"Number of heads":"تعداد عدسی‌ها",
+"Roof rise (m)":"ارتفاع سقف (متر)",
+"Include bottom plate (0/1)":"احتساب ورق کف (۰/۱)",
 };
 const reverse=Object.fromEntries(Object.entries(dict).map(([a,b])=>[b,a]));
 let fa=false;
