@@ -13,6 +13,8 @@ const ascii='solid t\n facet normal 0 0 1\n outer loop\n vertex 0 0 0\n vertex 1
 r=G.meshMetrics(G.parseSTL(ascii)[0].vertices,G.parseSTL(ascii)[0].faces);close(r.area_m2,.5);
 const dxf=['0','SECTION','2','ENTITIES','0','CIRCLE','8','PIPE','10','0','20','0','40','1','0','LWPOLYLINE','8','PLATE','70','1','10','0','20','0','10','2','20','0','10','2','20','1','10','0','20','1','0','ENDSEC','0','EOF'].join('\n');
 r=G.parseDXF(dxf);close(r.layers.find(x=>x.layer==='PIPE').area_drawing_units2,Math.PI);close(r.layers.find(x=>x.layer==='PLATE').area_drawing_units2,2);
+const bulgeDXF=['0','SECTION','2','ENTITIES','0','LWPOLYLINE','8','ARC','70','1','10','0','20','0','42','1','10','2','20','0','42','1','0','ENDSEC','0','EOF'].join('\n');
+const bulge=G.parseDXF(bulgeDXF).layers[0];close(bulge.area_drawing_units2,Math.PI);close(bulge.perimeter_drawing_units,2*Math.PI);
 const ifc="#1=IFCCARTESIANPOINTLIST3D(((0.,0.,0.),(1.,0.,0.),(0.,1.,0.)));\n#2=IFCTRIANGULATEDFACESET(#1,$,.T.,((1,2,3)),$);";
 const ifcm=G.parseIFC(ifc);assert.equal(ifcm.length,1);r=G.meshMetrics(ifcm[0].vertices,ifcm[0].faces);close(r.area_m2,.5);
 const step="#1=COORDINATES_LIST('',((0.,0.,0.),(1.,0.,0.),(0.,1.,0.)));\n#2=TRIANGULATED_FACE_SET('',#1,.T.,((1,2,3)));";
