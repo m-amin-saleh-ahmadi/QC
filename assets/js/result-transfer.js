@@ -89,6 +89,11 @@ function resultFields(p){
   const normalized=({m2:"m²",m3:"m³",mm2:"mm²",mm3:"mm³",mm:"mm",cm:"cm",um:"µm",micron:"µm",kpa:"kPa",mpa:"MPa",c:"°C"})[unit.toLowerCase()]||unit;
   out.push({key:"extra."+k,label:"Extra · "+k,value:numeric(v),unit:normalized});
  }
+ for(const [k,v] of Object.entries(p.inputs||{}))if(Number.isFinite(numeric(v))){
+  const suffix=/(?:^|_)(m2|m3|mm2|mm3|mm|cm|um|micron|kg|L|kpa|mpa|c)$/i.exec(k)?.[1]||"";
+  const unit=({m2:"m²",m3:"m³",mm2:"mm²",mm3:"mm³",mm:"mm",cm:"cm",um:"µm",micron:"µm",kpa:"kPa",mpa:"MPa",c:"°C"})[suffix.toLowerCase()]||suffix;
+  out.push({key:"input."+k,label:"Source input · "+k,value:numeric(v),unit});
+ }
  return out;
 }
 async function pasteInto(input){
