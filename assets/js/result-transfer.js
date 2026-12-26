@@ -72,9 +72,15 @@ function button(label,fn){const b=document.createElement("button");b.type="butto
 function notify(host,msg,error){if(!host)return;let n=host.querySelector(":scope > .masa-transfer-status");if(!n){n=document.createElement("span");n.className="masa-transfer-status meta";n.setAttribute("role","status");host.append(n);}n.textContent=msg;n.style.color=error?"#ffaaa3":"";}
 function inferTargetUnit(input){
  if(input.dataset.unit||input.dataset.targetUnit)return canonicalUnit(input.dataset.unit||input.dataset.targetUnit);
- const label=input.closest("label"),txt=(input.getAttribute("aria-label")||"")+" "+(label?label.textContent:"");
- const matches=Object.keys(UNITS).sort((a,b)=>b.length-a.length);
- for(const u of matches)if(new RegExp("(?:\\\\(|\\\\[|\\\\s)"+u.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\function resultFields(p){")+"(?:\\\\)|\\\\]|\\\\s|$)").test(txt))return u;
+ const label=input.closest("label"),txt=((input.getAttribute("aria-label")||"")+" "+(label?label.textContent:"")).toLowerCase();
+ const matches=Object.keys(UNITS).sort((x,y)=>y.length-x.length);
+ for(const u of matches){
+  const token=u.toLowerCase();
+  if(txt.includes("("+token+")")||txt.includes("["+token+"]")||txt.endsWith(" "+token)||txt.includes(" "+token+" "))return u;
+ }
+ return "";
+}
+function resultFields(p){")+"(?:\\\\)|\\\\]|\\\\s|$)").test(txt))return u;
  return "";
 }
 function resultFields(p){
@@ -122,10 +128,18 @@ function payloadFor(el,primaryOnly){
  const raw=el.dataset.transferPayload;
  if(raw){const p=parsePayload(raw);if(primaryOnly){p.inputs={};p.result={value:p.primary.value,unit:p.primary.unit};}return p;}
  const valueNode=el.querySelector(".value,[data-result-value]");
- if(!valueNode)throw new Error("No numeric primary result is available.");
- const text=valueNode.textContent.trim(),m=text.match(/^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(.*?)\s*$/);
- if(!m)throw new Error("Result display is not a single numeric value with unit.");
- return makePayload(el.id||"QC module",document.title,{}, {value:Number(m[1]),unit:m[2]},primaryOnly);
+ if(valueNode){
+  const text=valueNode.textContent.trim(),m=text.match(/^\\s*([+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?)\\s*(.*?)\\s*$/);
+  if(!m)throw new Error("Result display is not a single numeric value with unit.");
+  return makePayload(el.id||"QC module",document.title,{}, {value:Number(m[1]),unit:m[2]},primaryOnly);
+ }
+ if(el.matches(".kpis")){
+  const cards=[...el.querySelectorAll(".kpi")],entries=cards.map((k,i)=>({key:"kpi_"+i,label:k.querySelector("span")?.textContent.trim()||("KPI "+(i+1)),value:numeric(k.querySelector("strong")?.textContent)})).filter(x=>Number.isFinite(x.value));
+  if(!entries.length)throw new Error("No numeric KPI values are available.");
+  const extra=Object.fromEntries(entries.slice(1).map(x=>[x.key,x.value]));
+  return makePayload(el.id||"QC summary",document.title,{}, {value:entries[0].value,unit:"",extra},primaryOnly,{labels:entries.map(x=>x.label)});
+ }
+ throw new Error("No numeric primary result is available.");
 }
 function decorateOutput(el){
  if(el.dataset.masaCopyReady)return;
