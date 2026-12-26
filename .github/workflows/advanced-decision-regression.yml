@@ -11,6 +11,9 @@ on:
       - 'cad-bim-takeoff.js'
       - 'cad-bim-takeoff.html'
       - 'tests/cad-bim-takeoff.test.cjs'
+      - 'thickness-mapping.js'
+      - 'thickness-mapping.html'
+      - 'tests/thickness-mapping.test.cjs'
       - '.github/workflows/advanced-decision-regression.yml'
   pull_request:
     branches: [main]
@@ -56,3 +59,5 @@ jobs:
           node --check cad-bim-takeoff.js
           node tests/cad-bim-takeoff.test.cjs
           node tests/geometric-calculators.test.cjs
+          node --check thickness-mapping.js
+          node tests/thickness-mapping.test.cjs
