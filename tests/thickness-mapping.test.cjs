@@ -15,3 +15,7 @@ assert.match(js,/faceFilter/);
 assert.match(js,/cyclic=false/);
 assert.match(js,/latest\.allPts/);
 console.log('Thickness mapping syntax and feature-contract checks: PASS');
+assert.match(js,/function interp\(x,y,pts,cyclic=false,scaleX=1,scaleY=1\)/);
+assert.match(js,/const q=1\/dist2/);
+assert.match(js,/Select one profile face at a time/);
+assert.match(js,/duplicate coordinate on face/);
