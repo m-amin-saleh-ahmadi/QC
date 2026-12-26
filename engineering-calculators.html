@@ -20,7 +20,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 a{color:#9edbd8}footer{border-top:1px solid var(--line);margin-top:24px}
 @media(max-width:560px){header,main,footer{padding:16px}.card{padding:14px}}
 </style></head>
-<body><header><div class="eyebrow">M.A.S.A. Engineering Intelligence · Scientific workbench</div>
+<body><button id="qc-lang-toggle" type="button" aria-label="Switch language" style="position:fixed;top:14px;right:14px;z-index:20;padding:9px 13px;border:1px solid #69c5c0;border-radius:9px;background:#121e30;color:#e8f0fa;font-weight:700;cursor:pointer">فارسی</button><header><div class="eyebrow">M.A.S.A. Engineering Intelligence · Scientific workbench</div>
 <h1>M.A.S.A. QC · Coatings & Inspection Engineering</h1><p>Surface preparation · coating application · inspection · steel geometry</p>
 <div class="toolbar"><input id="search" type="search" placeholder="Search calculators by name or ID…" aria-label="Search calculators"><span class="meta">12 interactive calculators · SI-first inputs where applicable</span></div>
 <div class="notice"><strong>Engineering-use notice.</strong> These are transparent screening and educational calculations, not a substitute for project-specific code checks, calibrated models, certified inspection, peer review or approval by the responsible professional. Confirm units, assumptions, boundary conditions and current jurisdictional requirements.</div>
@@ -71,4 +71,84 @@ render(calculators);
 document.getElementById("search").addEventListener("input",e=>{
  const q=e.target.value.toLowerCase();render(calculators.filter(c=>(c.id+" "+c.title).toLowerCase().includes(q)));
 });
-</script></body></html>
+</script><script>
+(()=>{"use strict";
+const dict={
+"M.A.S.A. Engineering Intelligence · Scientific workbench":"هوشمندی مهندسی M.A.S.A. · محیط محاسبات علمی",
+"M.A.S.A. QC · Coatings & Inspection Engineering":"M.A.S.A. QC · مهندسی پوشش و بازرسی",
+"Surface preparation · coating application · inspection · steel geometry":"آماده‌سازی سطح · اعمال پوشش · بازرسی · هندسه فولاد",
+"Search calculators by name or ID…":"جست‌وجوی ماشین‌حساب بر اساس نام یا شناسه…",
+"12 interactive calculators · SI-first inputs where applicable":"۱۲ ماشین‌حساب تعاملی · اولویت با واحدهای SI",
+"Engineering-use notice.":"تذکر کاربرد مهندسی.",
+"These are transparent screening and educational calculations, not a substitute for project-specific code checks, calibrated models, certified inspection, peer review or approval by the responsible professional. Confirm units, assumptions, boundary conditions and current jurisdictional requirements.":"این محاسبات شفاف و غربالگری/آموزشی هستند و جایگزین کنترل ضوابط پروژه، مدل‌های کالیبره، بازرسی گواهی‌شده، بازبینی همتا یا تأیید مهندس مسئول نیستند. واحدها، فرضیات، شرایط مرزی و الزامات جاری حوزه قضایی را کنترل کنید.",
+"Methodology, standards & technical references":"روش‌شناسی، استانداردها و مراجع فنی",
+"Use the current adopted edition and verify licensing/availability. A standard's citation here does not imply full implementation of every clause.":"از آخرین ویرایش مصوب استفاده و وضعیت دسترسی/مجوز را بررسی کنید. ارجاع به استاندارد به معنی پیاده‌سازی کامل تمام بندهای آن نیست.",
+"AMPP Standards & Publications":"استانداردها و انتشارات AMPP",
+"ISO 8501-1 — Preparation grades":"ISO 8501-1 — درجات آماده‌سازی سطح",
+"ASTM International Standards":"استانداردهای ASTM International",
+"Calculation engine: deterministic client-side methods. Each result displays its equation and limitations. No user inputs are transmitted to a server.":"موتور محاسبات: روش‌های قطعی سمت کاربر. هر نتیجه رابطه و محدودیت‌های خود را نشان می‌دهد. ورودی‌ها به سرور ارسال نمی‌شوند.",
+"Return to site home":"بازگشت به صفحه اصلی",
+"Practical coating volume estimate":"برآورد حجم عملیاتی پوشش",
+"Wet-film thickness from target DFT":"ضخامت فیلم تر بر اساس DFT هدف",
+"Atmospheric dew-point temperature":"دمای نقطه شبنم محیط",
+"Soluble-salt surface loading":"بارگذاری نمک‌های محلول سطح",
+"Abrasive material quantity":"مقدار ماده ساینده",
+"Rectangular concrete volume":"حجم بتن با مقطع مستطیلی",
+"Approximate reinforcing-bar mass per metre":"جرم تقریبی هر متر میلگرد",
+"Simply supported beam maximum moment":"لنگر بیشینه تیر دوسر ساده",
+"Simply supported beam maximum deflection":"خیز بیشینه تیر دوسر ساده",
+"Mean and 95% confidence interval":"میانگین و فاصله اطمینان ۹۵ درصد",
+"Coefficient of variation":"ضریب تغییرات",
+"Net present value and benefit–cost ratio":"ارزش فعلی خالص و نسبت منفعت به هزینه",
+"Coated area (m²)":"مساحت پوشش‌کاری (مترمربع)",
+"Target DFT (µm)":"ضخامت فیلم خشک هدف (میکرون)",
+"Volume solids (%)":"درصد حجمی جامد",
+"Transfer efficiency (%)":"بازده انتقال (%)",
+"Air temperature (°C)":"دمای هوا (درجه سلسیوس)",
+"Relative humidity (%)":"رطوبت نسبی (%)",
+"Extract concentration (mg/L)":"غلظت عصاره (میلی‌گرم بر لیتر)",
+"Extraction volume (L)":"حجم محلول استخراج (لیتر)",
+"Test area (m²)":"مساحت آزمون (مترمربع)",
+"Blast area (m²)":"مساحت بلاست (مترمربع)",
+"Abrasive consumption (kg/m²)":"مصرف ساینده (کیلوگرم بر مترمربع)",
+"Length (m)":"طول (متر)",
+"Width (m)":"عرض (متر)",
+"Depth (m)":"عمق (متر)",
+"Nominal bar diameter (mm)":"قطر اسمی میلگرد (میلی‌متر)",
+"Uniform load (kN/m)":"بار گسترده یکنواخت (کیلو نیوتن بر متر)",
+"Span (m)":"دهانه (متر)",
+"Elastic modulus (kN/m²)":"مدول الاستیسیته (کیلو نیوتن بر مترمربع)",
+"Second moment of area (m⁴)":"ممان دوم سطح (متر به توان چهار)",
+"Sample mean":"میانگین نمونه",
+"Standard deviation":"انحراف معیار",
+"Sample size n":"حجم نمونه n",
+"Mean":"میانگین",
+"Initial cost":"هزینه اولیه",
+"Annual benefit":"منفعت سالانه",
+"Discount rate (%)":"نرخ تنزیل (%)",
+"Analysis period (years)":"دوره تحلیل (سال)",
+"Calculate":"محاسبه",
+"Enter values and calculate to display the result, governing equation and assumptions.":"مقادیر را وارد و محاسبه کنید تا نتیجه، رابطه حاکم و فرضیات نمایش داده شوند.",
+"Scientific workbench":"محیط محاسبات علمی"
+};
+const reverse=Object.fromEntries(Object.entries(dict).map(([a,b])=>[b,a]));
+let fa=false;
+const btn=document.getElementById("qc-lang-toggle");
+function apply(next){
+ fa=next;document.documentElement.lang=fa?"fa":"en";document.documentElement.dir=fa?"rtl":"ltr";
+ document.body.style.textAlign=fa?"right":"left";
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=walker.nextNode()){
+  if(n.parentElement?.closest("#qc-lang-toggle,script,style,.formula,.id"))continue;
+  const raw=n.nodeValue.trim();const val=fa?dict[raw]:reverse[raw];if(val)n.nodeValue=n.nodeValue.replace(raw,val);
+ }
+ document.querySelectorAll("input[placeholder],input[aria-label]").forEach(el=>{
+  const p=el.getAttribute("placeholder"),a=el.getAttribute("aria-label");
+  if(p){const v=fa?dict[p]:reverse[p];if(v)el.setAttribute("placeholder",v);}
+  if(a){const v=fa?dict[a]:reverse[a];if(v)el.setAttribute("aria-label",v);}
+ });
+ btn.textContent=fa?"English":"فارسی";
+ document.querySelectorAll(".formula").forEach(el=>{el.dir="ltr";el.style.textAlign="left"});
+}
+btn.addEventListener("click",()=>apply(!fa));apply(false);
+})();</script></body></html>
