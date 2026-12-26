@@ -19,6 +19,7 @@ This repository is intended for GitHub Pages:
 - `geometry-components.html` — detailed component geometry and paintable surface take-off.
 - `cad-bim-takeoff.html` / `cad-bim-takeoff.js` — offline-first import and surface take-off for DXF entities, IFC4 triangulated face sets, tessellated STEP subsets, OBJ, STL and triangle CSV; topology screening, interactive orbit/zoom 3D mesh preview, unit scaling, per-group coating-scope classification, automatic IFC SI length-unit detection (when declared), DFT/volume-solids paint estimation, bilingual interface and CSV/JSON export.
 - `tests/cad-bim-takeoff.test.cjs` — regression tests for mesh area, closed-shell volume, OBJ/STL/DXF/IFC/CSV import and coating volume estimation.
+- `tests/geometric-calculators.test.cjs` — catalogue integrity and numerical regression tests for all 22 new geometric take-off calculators.
 - `steel-tables.html` — user-dimensioned steel section properties and standards gateways.
 - `engineering-schematics.html` — equations, engineering schematics, workflows and calculation governance.
 - `engineering.html` — expanded engineering calculator catalogue.
