@@ -43,7 +43,7 @@ function convert(value,from,to){
  const a=unitInfo(from),b=unitInfo(to);
  if(!a||!b)throw new Error("Unit conversion is not defined for "+from+" → "+to+".");
  if(a.d!==b.d)throw new Error("Dimension mismatch: "+from+" ("+a.d+") cannot be entered into "+to+" ("+b.d+").");
- const base=(n+(a.o||0))*a.f,converted=base/b.f-(b.o||0);
+ const base=n*a.f+(a.o||0),converted=(base-(b.o||0))/b.f;
  return {value:converted,converted:true,compatible:true};
 }
 function makePayload(source,title,inputs,result,primaryOnly,meta){
