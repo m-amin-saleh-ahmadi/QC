@@ -61,6 +61,11 @@ function entityRecords(text,name){
 }
 function balancedClose(text,open){let d=0,q=false;for(let i=open;i<text.length;i++){const c=text[i];if(c==="'"){if(q&&text[i+1]==="'"){i++;continue;}q=!q;}if(q)continue;if(c==='(')d++;else if(c===')'&&--d===0)return i;}return -1;}
 function intTuples(s){const out=[];const re=/\(([^()]*)\)/g;let m;while((m=re.exec(s))!==null){const a=m[1].split(',').map(x=>Number(x.trim()));if(a.length>=3&&a.every(Number.isInteger))out.push(a);}return out;}
+function parseIFCUnitScale(text){
+ const factors={EXA:1e18,PETA:1e15,TERA:1e12,GIGA:1e9,MEGA:1e6,KILO:1e3,HECTO:1e2,DECA:1e1,DECI:1e-1,CENTI:1e-2,MILLI:1e-3,MICRO:1e-6,NANO:1e-9,PICO:1e-12,FEMTO:1e-15,ATTO:1e-18};
+ for(const e of entityRecords(text,'IFCSIUNIT')){const a=e.args.map(x=>x.toUpperCase());if(a.some(x=>x.includes('.LENGTHUNIT.'))&&a.some(x=>x.includes('.METRE.'))){const prefix=(a.find(x=>Object.prototype.hasOwnProperty.call(factors,x.replace(/[.]/g,'')))||'').replace(/[.]/g,'');return {scale:factors[prefix]||1,unit:prefix?prefix.toLowerCase()+'metre':'metre',source:'IFCSIUNIT'};}}
+ return null;
+}
 function parseIFC(text){
  const coords=new Map();for(const e of entityRecords(text,'IFCCARTESIANPOINTLIST3D')){const list=e.args.find(x=>x.trim().startsWith('('))||'';const v=tuples(list);if(v.length)coords.set(e.id,v);}
  const sets=[];
@@ -82,7 +87,7 @@ function parseFile(name,data){
  if(ext==='obj')return {format:'OBJ',meshes:parseOBJ(data)};
  if(ext==='stl')return {format:'STL',meshes:parseSTL(data)};
  if(ext==='dxf')return {format:'DXF',dxf:parseDXF(data),meshes:[]};
- if(ext==='ifc')return {format:'IFC',meshes:parseIFC(data)};
+ if(ext==='ifc'){const units=parseIFCUnitScale(data);return {format:'IFC',meshes:parseIFC(data),unitScaleToMetre:units?units.scale:null,unitInfo:units};}
  if(ext==='step'||ext==='stp')return {format:'STEP',meshes:parseSTEP(data)};
  if(ext==='csv')return {format:'CSV',meshes:parseCSV(data)};
  throw new Error('Unsupported file extension. Supported: DXF, IFC (triangulated), STEP/STP (tessellated subset), OBJ, STL and triangle CSV.');
@@ -92,7 +97,7 @@ function summarize(parsed,unitScale=1){
  return {format:parsed.format,mesh_count:meshes.length,area_m2:area,meshes,dxf_entities:dxf?dxf.entities.length:0,dxf_layers:dxf?dxf.layers.map(x=>({...x,area_m2:x.area_drawing_units2*unitScale*unitScale,perimeter_m:x.perimeter_drawing_units*unitScale,length_m:x.length_drawing_units*unitScale})):[],warnings:dxf?dxf.warnings:[]};
 }
 function coatingEstimate(area,opts){const dft=Number(opts.dft_um),vs=Number(opts.volume_solids_pct)/100,eff=Number(opts.transfer_efficiency_pct)/100,loss=Number(opts.loss_pct)/100,coats=Number(opts.coats);if(!(area>=0)||!(dft>0)||!(vs>0&&vs<=1)||!(eff>0&&eff<=1)||!(loss>=0&&loss<5)||!Number.isInteger(coats)||coats<1||coats>20)throw new Error('Check area, DFT, volume solids, transfer efficiency, loss and coat count.');const theoretical=area*dft*coats/(1000*vs),spray=theoretical/eff,order=spray*(1+loss);return {theoretical_l:theoretical,after_transfer_l:spray,procurement_l:order,assumptions:'Uniform DFT, constant volume solids and transfer efficiency; excludes stripe coat, roughness correction, plural-component flush/pot loss and packaging rounding unless included in loss.'};}
-const api={meshMetrics,parseOBJ,parseSTL,parseDXF,parseIFC,parseSTEP,parseCSV,parseFile,summarize,coatingEstimate};
+const api={meshMetrics,parseOBJ,parseSTL,parseDXF,parseIFC,parseIFCUnitScale,parseSTEP,parseCSV,parseFile,summarize,coatingEstimate};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;root.MASACADTakeoff=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
 if(typeof document!=='undefined'){
