@@ -249,6 +249,7 @@ function render(list){
     if(!window.MASALabEngine)throw new Error("Calculation engine could not be loaded.");
     const values=Object.fromEntries(new FormData(form).entries());
     const r=qcCustomIds.has(c.id)?qcCalculate(c.id,values):window.MASALabEngine.calculate(c.id,values);
+    result.dataset.transferPayload=JSON.stringify(window.MASAQCResultTransfer.makePayload(c.id,c.title,values,r,false));
     result.replaceChildren();
     const v=document.createElement("div");v.className="value";
     const main=Number(r.value);v.textContent=(Number.isFinite(main)?main.toLocaleString(undefined,{maximumFractionDigits:6}):String(r.value))+" "+(r.unit||"");
@@ -507,4 +508,4 @@ function apply(next){
  document.querySelectorAll(".formula").forEach(el=>{el.dir="ltr";el.style.textAlign="left"});
 }
 btn.addEventListener("click",()=>apply(!fa));new MutationObserver(()=>{if(fa)apply(true)}).observe(document.getElementById("grid"),{childList:true,subtree:true});apply(false);
-})();</script></body></html>
+})();</script><script src="./assets/js/result-transfer.js"></script></body></html>
