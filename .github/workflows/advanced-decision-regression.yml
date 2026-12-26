@@ -7,6 +7,8 @@ on:
       - 'materials/advanced-mcda.html'
       - 'tests/advanced-mcda.test.cjs'
       - 'engineering-calculators.html'
+      - 'tests/result-transfer.test.cjs'
+      - 'assets/js/result-transfer.js'
       - 'tests/geometric-calculators.test.cjs'
       - 'cad-bim-takeoff.js'
       - 'cad-bim-takeoff.html'
@@ -19,6 +21,8 @@ on:
     branches: [main]
     paths:
       - 'materials/advanced-mcda.js'
+      - 'tests/result-transfer.test.cjs'
+      - 'assets/js/result-transfer.js'
       - 'materials/advanced-mcda.html'
       - 'tests/advanced-mcda.test.cjs'
       - 'thickness-mapping.js'
