@@ -71,7 +71,7 @@ function parseIFC(text){
 }
 function parseSTEP(text){
  const coordDefs=new Map();for(const e of entityRecords(text,'COORDINATES_LIST')){const list=e.args.find(x=>x.trim().startsWith('('))||'';const v=tuples(list);if(v.length)coordDefs.set(e.id,v);}
- const sets=[];for(const e of entityRecords(text,'TRIANGULATED_FACE_SET')){const ref=(e.args.find(x=>/#\\d+/.test(x))||'').match(/#(\d+)/),idx=e.args.find(x=>/^\s*\(\s*\(/.test(x));if(!ref||!coordDefs.has(ref[1])||!idx)continue;const faces=intTuples(idx).map(t=>t.map(x=>x-1));if(faces.length)sets.push({name:'STEP triangulated set #'+e.id,source:'STEP tessellated mesh',vertices:coordDefs.get(ref[1]),faces,scope:'unclassified'});}
+ const sets=[];for(const e of entityRecords(text,'TRIANGULATED_FACE_SET')){const ref=(e.args.find(x=>/#\d+/.test(x))||'').match(/#(\d+)/),idx=e.args.find(x=>/^\s*\(\s*\(/.test(x));if(!ref||!coordDefs.has(ref[1])||!idx)continue;const faces=intTuples(idx).map(t=>t.map(x=>x-1));if(faces.length)sets.push({name:'STEP triangulated set #'+e.id,source:'STEP tessellated mesh',vertices:coordDefs.get(ref[1]),faces,scope:'unclassified'});}
  if(!sets.length)throw new Error('No supported tessellated COORDINATES_LIST / TRIANGULATED_FACE_SET found in STEP. Exact analytic B-rep and NURBS surfaces are not yet evaluated; export tessellated OBJ/STL or IFC4 tessellation.');
  return sets;
 }
