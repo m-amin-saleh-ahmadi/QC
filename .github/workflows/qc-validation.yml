@@ -30,6 +30,8 @@ jobs:
         run: node tests/engineering-calculators.test.js
       - name: Validate coating science lab numerical benchmark
         run: node tests/coating-science-lab.test.js
+      - name: Validate dynamic coating calculator input boundaries
+        run: node tests/dynamic-lab-validation.test.js
       - name: Validate quality management workflows and statistical calculations
         run: node tests/quality-management-engine.test.cjs
       - name: Validate material batch traceability and stock genealogy
