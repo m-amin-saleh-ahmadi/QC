@@ -112,7 +112,15 @@ if(typeof document!=='undefined'){
  'Calculate selected paint area & litres':'محاسبه سطح انتخابی و لیتر رنگ','Selected paint area (m²)':'سطح انتخابی رنگ (مترمربع)','Theoretical litres':'حجم تئوری رنگ (لیتر)','After transfer-efficiency adjustment (L)':'پس از اعمال راندمان انتقال (لیتر)','Procurement estimate (L)':'برآورد خرید (لیتر)','No estimate calculated.':'هنوز برآوردی محاسبه نشده است.',
  '4 · Export and engineering controls':'۴ · خروجی و کنترل‌های مهندسی','Export take-off CSV':'خروجی CSV برداشت مقادیر','Export geometry report JSON':'خروجی JSON گزارش هندسه','Clear session':'پاک‌سازی نشست',
  'Model fidelity and engineering limitations.':'وفاداری مدل و محدودیت‌های مهندسی.','QC Home ↗':'صفحه اصلی QC ↗','Parametric Surface Engine ↗':'موتور پارامتریک سطوح ↗',
- 'Unclassified':'طبقه‌بندی‌نشده','Open mesh':'مش باز','Closed mesh':'مش بسته','Boundary edges':'لبه‌های مرزی','Non-manifold edges':'لبه‌های نامنظم'
+ 'Unclassified':'طبقه‌بندی‌نشده','Open mesh':'مش باز','Closed mesh':'مش بسته','Boundary edges':'لبه‌های مرزی','Non-manifold edges':'لبه‌های نامنظم',
+ 'Interactive 3D mesh preview':'پیش‌نمایش تعاملی مش سه‌بعدی','Drag to rotate · scroll to zoom · tessellated mesh preview only':'برای چرخش بکشید · برای بزرگ‌نمایی پیمایش کنید · فقط پیش‌نمایش مش‌بندی‌شده',
+ 'DXF: 3D solids are not expanded; LWPOLYLINE bulge arcs are evaluated analytically.':'DXF: احجام سه‌بعدی بازسازی نمی‌شوند؛ قوس‌های Bulge در LWPOLYLINE به‌صورت تحلیلی محاسبه می‌شوند.',
+ 'Triangle area = ½ ‖(B−A) × (C−A)‖ · scale²':'مساحت مثلث = ½ ‖(B−A) × (C−A)‖ · scale²',
+ 'Closed-mesh volume = |Σ A · (B × C)| / 6 · scale³':'حجم مش بسته = |Σ A · (B × C)| / 6 · scale³',
+ 'Theoretical coating litres = Area × DFT × coats / (1000 × volume-solids fraction)':'حجم نظری رنگ = مساحت × DFT × تعداد لایه / (1000 × کسر جامد حجمی)',
+ 'M.A.S.A. QC · Offline-first prototype. No model file leaves the browser. Results are estimates subject to model quality, units, project scope and approved inspection / procurement procedures.':'M.A.S.A. QC · نمونه اولیه با پردازش محلی. هیچ فایل مدلی از مرورگر خارج نمی‌شود. نتایج تخمینی و تابع کیفیت مدل، واحدها، دامنه پروژه و رویه‌های مصوب بازرسی و خرید هستند.',
+ 'Import a tessellated 3D model to preview it here.':'برای پیش‌نمایش، یک مدل سه‌بعدی مش‌بندی‌شده وارد کنید.',
+ 'No model imported.':'هنوز مدلی وارد نشده است.'
  };
  const reverse=Object.fromEntries(Object.entries(dict).map(([a,b])=>[b,a]));
  function applyLanguage(lang){state.lang=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';document.body.style.textAlign=lang==='fa'?'right':'left';const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){const raw=n.nodeValue.trim();if(!raw||n.parentElement.closest('script,style,.formula,input,textarea'))continue;const val=lang==='fa'?dict[raw]:reverse[raw];if(val)n.nodeValue=n.nodeValue.replace(raw,val);}byId('lang').textContent=lang==='fa'?'English':'فارسی';}
@@ -122,13 +130,13 @@ if(typeof document!=='undefined'){
   const canvas=byId('modelPreview');if(!canvas)return;const ctx=canvas.getContext('2d');if(!ctx)return;
   const w=canvas.clientWidth||900,h=canvas.clientHeight||340,dpr=window.devicePixelRatio||1;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.fillStyle='#081421';ctx.fillRect(0,0,w,h);
   const items=[];for(const f of state.files)for(const m of (f.parsed.meshes||[]))items.push({mesh:m,scale:f.scale});
-  if(!items.length){ctx.fillStyle='#9aabc0';ctx.font='14px system-ui';ctx.textAlign='center';ctx.fillText('Import a tessellated 3D model to preview it here.',w/2,h/2);return;}
+  if(!items.length){ctx.fillStyle='#9aabc0';ctx.font='14px system-ui';ctx.textAlign='center';ctx.fillText(state.lang==='fa'?'برای پیش‌نمایش، یک مدل سه‌بعدی مش‌بندی‌شده وارد کنید.':'Import a tessellated 3D model to preview it here.',w/2,h/2);return;}
   const points=[];const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(const item of items)for(const p of item.mesh.vertices){const q=p.map(x=>x*item.scale);points.push(q);for(let k=0;k<3;k++){min[k]=Math.min(min[k],q[k]);max[k]=Math.max(max[k],q[k]);}}const center=min.map((x,i)=>(x+max[i])/2),span=Math.max(...max.map((x,i)=>x-min[i]),1e-6);
   const cosY=Math.cos(state.rotY),sinY=Math.sin(state.rotY),cosX=Math.cos(state.rotX),sinX=Math.sin(state.rotX),scale=Math.min(w,h)*.72/span*state.zoom;
   const project=p=>{let x=p[0]-center[0],y=p[1]-center[1],z=p[2]-center[2];const x1=x*cosY-z*sinY,z1=x*sinY+z*cosY,y1=y*cosX-z1*sinX,z2=y*sinX+z1*cosX;return {x:w/2+x1*scale,y:h/2-y1*scale,z:z2};};
   const faces=[];for(const item of items){const m=item.mesh,step=Math.max(1,Math.ceil(m.faces.length/6000));for(let i=0;i<m.faces.length;i+=step){const f=m.faces[i];for(let q=1;q<f.length-1;q++){const a=m.vertices[f[0]],b=m.vertices[f[q]],c=m.vertices[f[q+1]];if(!a||!b||!c)continue;const pp=[a,b,c].map(p=>project(p.map(x=>x*item.scale)));faces.push({p:pp,z:(pp[0].z+pp[1].z+pp[2].z)/3});}}}
   faces.sort((a,b)=>a.z-b.z);ctx.lineWidth=.65;for(const f of faces){ctx.beginPath();ctx.moveTo(f.p[0].x,f.p[0].y);ctx.lineTo(f.p[1].x,f.p[1].y);ctx.lineTo(f.p[2].x,f.p[2].y);ctx.closePath();ctx.fillStyle='rgba(83,199,181,.10)';ctx.strokeStyle='rgba(125,215,207,.65)';ctx.fill();ctx.stroke();}
-  ctx.fillStyle='#9aabc0';ctx.font='11px system-ui';ctx.textAlign='left';ctx.fillText(faces.length.toLocaleString()+' rendered facets · '+points.length.toLocaleString()+' vertices',12,h-12);
+  ctx.fillStyle='#9aabc0';ctx.font='11px system-ui';ctx.textAlign='left';ctx.fillText(state.lang==='fa'?faces.length.toLocaleString()+' وجه نمایش‌داده‌شده · '+points.length.toLocaleString()+' رأس':faces.length.toLocaleString()+' rendered facets · '+points.length.toLocaleString()+' vertices',12,h-12);
  }
  function bindPreviewControls(){
   const canvas=byId('modelPreview');if(!canvas)return;
