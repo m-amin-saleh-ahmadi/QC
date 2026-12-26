@@ -64,3 +64,6 @@ jobs:
           node tests/geometric-calculators.test.cjs
           node --check thickness-mapping.js
           node tests/thickness-mapping.test.cjs
+
+      - name: Validate cross-calculator result transfer
+        run: node tests/result-transfer.test.cjs
