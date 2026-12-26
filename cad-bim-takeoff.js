@@ -23,7 +23,7 @@ function parseOBJ(text){
  else if(tag==='o'||tag==='g'){const name=p.slice(1).join(' ')||'unnamed';if(current.faces.length||current.name!=='OBJ default'){current={name,source:'OBJ',layer:'',scope:'unclassified',faces:[]};groups.push(current);}else current.name=name;}
  else if(tag==='f'){const ids=p.slice(1).map(x=>{const n=parseInt(x.split('/')[0],10);if(!Number.isInteger(n)||n===0)throw new Error('Invalid OBJ face index.');return n>0?n-1:vertices.length+n;});if(ids.length>=3){if(ids.some(i=>i<0||i>=vertices.length))throw new Error('OBJ face references a missing vertex.');current.faces.push(ids);}}
  }
- return groups.filter(g=>g.faces.length).map(g=>({...g,vertices}));
+ return groups.filter(g=>g.faces.length).map(g=>{const used=[...new Set(g.faces.flat())],map=new Map(used.map((x,i)=>[x,i]));return {...g,vertices:used.map(i=>vertices[i]),faces:g.faces.map(f=>f.map(i=>map.get(i)))};});
 }
 function parseSTL(bufferOrText){
  if(typeof bufferOrText==='string'){
@@ -31,8 +31,8 @@ function parseSTL(bufferOrText){
   while((m=re.exec(bufferOrText))!==null){verts.push([+m[1],+m[2],+m[3]]);if(verts.length%3===0)faces.push([verts.length-3,verts.length-2,verts.length-1]);}
   if(!faces.length)throw new Error('ASCII STL contains no vertex facets.');return [{name:'STL solid',source:'STL',vertices:verts,faces,scope:'unclassified'}];
  }
- const b=bufferOrText;if(!(b instanceof ArrayBuffer)||b.byteLength<84)throw new Error('STL file is too small.');
- const dv=new DataView(b),count=dv.getUint32(80,true);if(84+count*50!==b.byteLength)throw new Error('Binary STL facet count does not match file length.');
+ let b=bufferOrText;if(typeof b==='string')return parseSTLText(b);if(!(b instanceof ArrayBuffer)||b.byteLength<84)throw new Error('STL file is too small.');
+ const dv=new DataView(b),count=dv.getUint32(80,true);if(84+count*50!==b.byteLength){const decoded=new TextDecoder().decode(b);return parseSTLText(decoded);}
  const vertices=[],faces=[];for(let i=0;i<count;i++){const off=84+i*50+12,base=vertices.length;for(let j=0;j<3;j++){const q=off+j*12;vertices.push([dv.getFloat32(q,true),dv.getFloat32(q+4,true),dv.getFloat32(q+8,true)]);}faces.push([base,base+1,base+2]);}
  return [{name:'STL solid',source:'STL',vertices,faces,scope:'unclassified'}];
 }
@@ -45,7 +45,7 @@ function parseDXF(text){
   if(t==='CIRCLE'){const rad=get(r,40)[0],area=Math.PI*rad*rad;if(rad>0)result.entities.push({type:t,layer,area_drawing_units2:area,perimeter_drawing_units:2*Math.PI*rad});}
   else if(t==='ARC'){const rad=get(r,40)[0],a=get(r,50)[0]*Math.PI/180,b=get(r,51)[0]*Math.PI/180,delta=(b-a+2*Math.PI)%(2*Math.PI);if(rad>0)result.entities.push({type:t,layer,length_drawing_units:rad*delta});}
   else if(t==='LINE'){const x1=get(r,10)[0],y1=get(r,20)[0],z1=get(r,30)[0]||0,x2=get(r,11)[0],y2=get(r,21)[0],z2=get(r,31)[0]||0;result.entities.push({type:t,layer,length_drawing_units:Math.hypot(x2-x1,y2-y1,z2-z1)});}
-  else if(t==='LWPOLYLINE'){const xs=get(r,10),ys=get(r,20),flags=get(r,70)[0]||0,closed=(flags&1)!==0,n=Math.min(xs.length,ys.length),pts=Array.from({length:n},(_,i)=>[xs[i],ys[i]]);if(n>=2){const perimeter=polygonPerimeter2D(pts)+(closed?0:0),area=closed?polygonArea2D(pts):null;result.entities.push({type:t,layer,closed,vertex_count:n,area_drawing_units2:area,perimeter_drawing_units:perimeter,warning:'Bulge arc segments are currently approximated by straight chords.'});}}
+  else if(t==='LWPOLYLINE'){const xs=get(r,10),ys=get(r,20),flags=get(r,70)[0]||0,closed=(flags&1)!==0,n=Math.min(xs.length,ys.length),pts=Array.from({length:n},(_,i)=>[xs[i],ys[i]]);if(n>=2){let perimeter=0;for(let i=1;i<pts.length;i++)perimeter+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(closed)perimeter+=Math.hypot(pts[0][0]-pts[n-1][0],pts[0][1]-pts[n-1][1]);const area=closed?polygonArea2D(pts):null;result.entities.push({type:t,layer,closed,vertex_count:n,area_drawing_units2:area,perimeter_drawing_units:perimeter,warning:'Bulge arc segments are currently approximated by straight chords.'});}}
   else if(t==='3DFACE'){const xs=[10,11,12,13].map(c=>get(r,c)[0]),ys=[20,21,22,23].map(c=>get(r,c)[0]),zs=[30,31,32,33].map(c=>get(r,c)[0]||0);const v=xs.map((x,i)=>[x,ys[i],zs[i]]),same=dist(v[2],v[3])<EPS;const a=triArea(v[0],v[1],v[2])+(same?0:triArea(v[0],v[2],v[3]));result.entities.push({type:t,layer,area_drawing_units2:a});}
  }
  const totals={};for(const e of result.entities){const x=totals[e.layer]||(totals[e.layer]={layer:e.layer,area_drawing_units2:0,perimeter_drawing_units:0,length_drawing_units:0,entity_count:0});x.area_drawing_units2+=e.area_drawing_units2||0;x.perimeter_drawing_units+=e.perimeter_drawing_units||0;x.length_drawing_units+=e.length_drawing_units||0;x.entity_count++;}
