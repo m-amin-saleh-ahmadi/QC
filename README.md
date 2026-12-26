@@ -17,9 +17,18 @@ This repository is intended for GitHub Pages:
 - `tests/advanced-mcda.test.cjs` — numerical regression checks for the advanced decision engine.
 - `.github/workflows/advanced-decision-regression.yml` — pull-request and push validation for the new engine and existing engineering regression suites.
 - `geometry-components.html` — detailed component geometry and paintable surface take-off.
+- `cad-bim-takeoff.html` / `cad-bim-takeoff.js` — offline-first import and surface take-off for DXF entities, IFC4 triangulated face sets, tessellated STEP subsets, OBJ, STL and triangle CSV; topology screening, interactive orbit/zoom 3D mesh preview, unit scaling, per-group coating-scope classification, automatic IFC SI length-unit detection (when declared), DFT/volume-solids paint estimation, bilingual interface and CSV/JSON export.
+- `tests/cad-bim-takeoff.test.cjs` — regression tests for mesh area, closed-shell volume, OBJ/STL/DXF/IFC/CSV import and coating volume estimation.
+- `tests/geometric-calculators.test.cjs` — catalogue integrity and numerical regression tests for all 22 new geometric take-off calculators.
 - `steel-tables.html` — user-dimensioned steel section properties and standards gateways.
 - `engineering-schematics.html` — equations, engineering schematics, workflows and calculation governance.
 - `engineering.html` — expanded engineering calculator catalogue.
+
+## Coating thickness mapping and inspection visualization
+
+- `thickness-mapping.html` / `thickness-mapping.js` — bilingual, browser-local DFT inspection mapping for tank shells, pipe shells, I/H profiles, channels, angles, plates and projected formed heads; internal/external survey selection; numbered spot readings; inverse-distance-weighted (IDW) contour visualization; user-defined minimum/maximum screening; measurement register; SVG, PNG and CSV export; print/PDF output.
+- `tests/thickness-mapping.test.cjs` — JavaScript syntax and feature-contract checks.
+- Tank/pipe coordinates use circumferential angle (0–360°) and axial/vertical station (m). Flat/profile coordinates use normalized developed-face coordinates (0–100) and explicit face labels. Interpolated pixels are visualization only and never count as measurements. Acceptance screening is applied only to recorded readings; verify sampling density, gauge calibration, edge corrections and project-specific acceptance rules.
 
 ## Engineering calculation policy
 Calculations run in the user's browser. Inputs are validated and calculations use SI units internally. Each model displays its governing equation and assumptions. Approximate models are explicitly identified; verify all outputs against approved drawings, project specifications and applicable standards before engineering or procurement use.
@@ -79,3 +88,18 @@ The section-property engine computes from user-entered dimensions; it does not s
 - `tests/quality-control-engine.test.cjs` — numerical regression tests for the new calculations.
 
 The toolkit supplements, and does not replace, the existing coating, blasting, geometry, steel-section, material decision and defect-diagnosis engines. It intentionally links to publisher-controlled standards instead of redistributing copyrighted standards. External software is linked rather than copied unless its license explicitly permits redistribution. Verify all formulas, coefficients, material properties, procedures and acceptance criteria against the approved project documents and the applicable standard edition before field use.
+
+
+## Engineering result transfer (cross-calculator)
+
+The QC engineering workbench, CAD/BIM take-off page and coating-thickness mapping studio load `assets/js/result-transfer.js`. This is a browser-local exchange layer; it does not transmit clipboard data to a server.
+
+- **Copy result** exports the primary finite numeric result and its displayed unit.
+- **Copy full output** exports a versioned JSON package (`masa-qc-result/v2`) with source calculator, timestamp, primary value, unit, available sub-results, source inputs and metadata.
+- **Paste result** is available beside numeric inputs. Full packages allow the operator to select the primary or an available numeric sub-result. Plain numeric clipboard values are also accepted.
+- Supported conversions include length, area, volume, mass, pressure, thickness, temperature (including affine °C/°F/K conversion), time, ratio, force, moment, energy, density and selected engineering derived units. Unknown or dimensionally incompatible units are not silently converted.
+- Target units are inferred only from explicit unit tokens in the input label or `data-unit` / `data-target-unit` attributes. When a unit is missing or not recognized, the operator receives a confirmation warning and must verify dimensional compatibility.
+- Clipboard access requires a secure browser context (HTTPS or localhost) and browser permission. If unavailable, the UI reports the limitation; it does not pretend the transfer succeeded.
+- Transfer is an operator-controlled convenience, not an engineering approval. Verify units, basis, coating scope, measurement method, uncertainty, applicable specification and assumptions before using a transferred value in a calculation or inspection decision.
+
+Regression coverage: `node tests/result-transfer.test.cjs` (numeric parsing, invalid text rejection, unit conversions, temperature conversion, dimension mismatch, package integrity and output selection).
