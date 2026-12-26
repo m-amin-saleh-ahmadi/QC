@@ -9,5 +9,5 @@ assert.match(js,/function makeSvg\(/);
 assert.match(js,/function exportPng\(/);
 assert.match(js,/IDW visualization/);
 assert.match(js,/BELOW MIN/);
-assert.match(js,/data-fa/);
+assert.match(js,/data-fa/);\nassert.match(js,/faceFilter/);\nassert.match(js,/cyclic=false/);\nassert.match(js,/latest\.allPts/);
 console.log('Thickness mapping syntax and feature-contract checks: PASS');
