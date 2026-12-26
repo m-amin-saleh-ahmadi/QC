@@ -19,3 +19,5 @@ assert.match(js,/function interp\(x,y,pts,cyclic=false,scaleX=1,scaleY=1\)/);
 assert.match(js,/const q=1\/dist2/);
 assert.match(js,/Select one profile face at a time/);
 assert.match(js,/duplicate coordinate on face/);
+
+assert.match(js,/typeof v==='string'&&\/\^\[\\s\]\*\[=\+@-\]\//);
