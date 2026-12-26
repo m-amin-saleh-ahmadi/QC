@@ -6,6 +6,8 @@ on:
       - 'materials/advanced-mcda.js'
       - 'materials/advanced-mcda.html'
       - 'tests/advanced-mcda.test.cjs'
+      - 'engineering-calculators.html'
+      - 'tests/geometric-calculators.test.cjs'
       - 'cad-bim-takeoff.js'
       - 'cad-bim-takeoff.html'
       - 'tests/cad-bim-takeoff.test.cjs'
@@ -53,3 +55,4 @@ jobs:
           node tests/steel-engine.test.js
           node --check cad-bim-takeoff.js
           node tests/cad-bim-takeoff.test.cjs
+          node tests/geometric-calculators.test.cjs
