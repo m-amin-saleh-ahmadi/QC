@@ -17,6 +17,32 @@ const api={
   const m=radialDistance_m/depth_m,stress=3*load_kN/(2*Math.PI*depth_m*depth_m)/Math.pow(1+m*m,2.5);
   return {verticalStressIncrease_kPa:stress,assumptions:'Boussinesq elastic, homogeneous, isotropic, semi-infinite, linear-elastic half-space; vertical point load at ground surface.'};
  },
+ meyerhofStripBearing({width_m,embedment_m,cohesion_kPa=0,unitWeight_kN_m3,frictionAngle_deg,factorOfSafety=3}){
+  positive(width_m,'Footing width');nonnegative(embedment_m,'Embedment depth');nonnegative(cohesion_kPa,'Cohesion');positive(unitWeight_kN_m3,'Soil unit weight');finite(frictionAngle_deg,'Friction angle');positive(factorOfSafety,'Factor of safety');
+  if(frictionAngle_deg<0||frictionAngle_deg>=45)throw new Error('Friction angle must be in [0,45) degrees for this screening model.');
+  const p=rad(frictionAngle_deg),Nq=Math.exp(Math.PI*Math.tan(p))*Math.pow(Math.tan(Math.PI/4+p/2),2);
+  const Nc=frictionAngle_deg===0?5.14:(Nq-1)/Math.tan(p),Ngamma=frictionAngle_deg===0?0:(Nq-1)*Math.tan(1.4*p);
+  const qult=cohesion_kPa*Nc+unitWeight_kN_m3*embedment_m*Nq+0.5*unitWeight_kN_m3*width_m*Ngamma;
+  const qnet=qult-unitWeight_kN_m3*embedment_m,qnetAllow=qnet/factorOfSafety;
+  return {Nq,Nc,Ngamma,grossUltimate_kPa:qult,netUltimate_kPa:qnet,netAllowable_kPa:qnetAllow,grossAllowable_kPa:qnetAllow+unitWeight_kN_m3*embedment_m,assumptions:'Meyerhof-style bearing factors for a strip footing in homogeneous soil under vertical concentric load, general shear and level ground. No groundwater, shape, inclination, eccentricity, slope, layering, settlement, seismic or cyclic corrections.'};
+ },
+ primaryConsolidation({layerThickness_m,initialVoidRatio,compressionIndex,recompressionIndex,initialEffectiveStress_kPa,stressIncrease_kPa,preconsolidationStress_kPa}){
+  positive(layerThickness_m,'Layer thickness');positive(initialVoidRatio+1,'Initial void ratio plus one');nonnegative(compressionIndex,'Compression index');nonnegative(recompressionIndex,'Recompression index');positive(initialEffectiveStress_kPa,'Initial effective stress');nonnegative(stressIncrease_kPa,'Stress increase');positive(preconsolidationStress_kPa,'Preconsolidation stress');
+  if(compressionIndex===0&&recompressionIndex===0)throw new Error('At least one compression index must be greater than zero.');
+  if(stressIncrease_kPa===0)return {primaryConsolidationSettlement_mm:0,finalEffectiveStress_kPa:initialEffectiveStress_kPa,assumptions:'One-dimensional primary consolidation using a piecewise e-log10(σ′) model; zero applied stress increment.'};
+  const s0=initialEffectiveStress_kPa,sf=s0+stressIncrease_kPa,sp=preconsolidationStress_kPa;
+  let deltaE=0,regime='';
+  if(sf<=sp){deltaE=recompressionIndex*Math.log10(sf/s0);regime='recompression';}
+  else if(s0<sp){deltaE=recompressionIndex*Math.log10(sp/s0)+compressionIndex*Math.log10(sf/sp);regime='recompression then virgin compression';}
+  else{deltaE=compressionIndex*Math.log10(sf/s0);regime='virgin compression';}
+  return {primaryConsolidationSettlement_mm:layerThickness_m*deltaE/(1+initialVoidRatio)*1000,finalEffectiveStress_kPa:sf,voidRatioChange:deltaE,compressionRegime:regime,assumptions:'Ultimate primary consolidation only; uniform stress increment and representative layer parameters. Excludes time-rate/Cv, secondary compression, stress distribution, staged loading, drainage boundaries and spatial variability.'};
+ },
+ immediateCircularSettlement({contactPressure_kPa,radius_m,elasticModulus_kPa,poissonRatio}){
+  positive(contactPressure_kPa,'Contact pressure');positive(radius_m,'Footing radius');positive(elasticModulus_kPa,'Elastic modulus');finite(poissonRatio,'Poisson ratio');
+  if(poissonRatio<0||poissonRatio>=0.5)throw new Error('Poisson ratio must be in [0,0.5).');
+  const settlement=2*contactPressure_kPa*radius_m*(1-poissonRatio*poissonRatio)/elasticModulus_kPa;
+  return {immediateSettlement_mm:settlement*1000,assumptions:'Flexible circular footing, center settlement at ground surface, homogeneous isotropic linear-elastic half-space. Excludes embedment, rigidity, layered soil, stress distribution, consolidation, creep and groundwater effects.'};
+ },
  rankineActiveEarthPressure({height_m,unitWeight_kN_m3,frictionAngle_deg,surcharge_kPa=0}){
   positive(height_m,'Wall height');positive(unitWeight_kN_m3,'Soil unit weight');finite(frictionAngle_deg,'Friction angle');nonnegative(surcharge_kPa,'Surcharge');
   if(frictionAngle_deg<0||frictionAngle_deg>=90)throw new Error('Friction angle must be in [0,90) degrees.');
