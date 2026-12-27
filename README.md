@@ -11,6 +11,8 @@ This repository is intended for GitHub Pages:
 
 ## Main entry points
 - `lifecycle-engineering.html` — integrated site-to-structure project engineering lifecycle, with site/geotechnical screening, structural member calculations, corrosion allowance screening, traceable calculation records and links into coating/blasting/QMS workbenches.
+- `frame-analysis.html` / `assets/js/masa-planar-frame-engine.js` — 2D linear-elastic planar-frame direct-stiffness analysis (Euler–Bernoulli elements, 3 DOF/node, nodal loads, reactions and member end forces), with explicit model boundaries and a cantilever benchmark.
+- `tests/planar-frame-engine.test.cjs` — cantilever displacement/rotation/reaction benchmark and mechanism/singularity guards.
 - `assets/js/masa-site-structural-engine.js` — independent SI-based calculation engine for effective stress, Boussinesq point-load stress, Meyerhof strip-footing bearing, Rankine active earth pressure, 1D primary consolidation, immediate circular-footing settlement, section properties, beam response, Euler buckling, basic wind pressure and corrosion-allowance screening.
 - `schemas/engineering-calculation-record.schema.json` — versioned project/asset calculation-record contract for interoperable discipline outputs.
 - `schemas/ground-investigation-record.schema.json` — structured borehole, soil-layer, SPT/CPT and groundwater field-observation contract.
