@@ -78,6 +78,10 @@
         "verified",
         "approved"
       ]
+    },
+    "engineVersion": {
+      "type": "string",
+      "minLength": 1
     }
   }
 }
