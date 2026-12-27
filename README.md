@@ -10,7 +10,7 @@ This repository is intended for GitHub Pages:
 - Expected site URL: https://m-amin-saleh-ahmadi.github.io/QC/
 
 ## Main entry points
-- `advanced-engineering-calculators.html` / `assets/js/masa-advanced-engineering-calculators.js` — formula-transparent 29-calculator suite covering concrete quantities, reinforcement, fluid mechanics, open-channel and pipe hydraulics, pump power, beam response, torsion, combined stress, thermal expansion/conduction, geotechnical index/seepage/infinite-slope screening, steel tension/weld/bolt-group screening, coating WFT/coverage/quantity, corrosion rate and dew point; includes SI-aware inputs, input guards, calculation JSON export, Persian/English interface labels and dedicated numerical/browser QA. Models are preliminary analytical tools with explicit exclusions, not a universal code-compliance engine.
+- `advanced-engineering-calculators.html` / `assets/js/masa-advanced-engineering-calculators.js` — formula-transparent 49-calculator suite covering concrete quantities, reinforcement, fluid mechanics, open-channel and pipe hydraulics, pump power, beam response, torsion, combined stress, thermal expansion/conduction, geotechnical index/seepage/infinite-slope screening, steel tension/weld/bolt-group screening, coating WFT/coverage/quantity, corrosion rate and dew point; includes SI-aware inputs, input guards, calculation JSON export, Persian/English interface labels and dedicated numerical/browser QA. Models are preliminary analytical tools with explicit exclusions, not a universal code-compliance engine.
 - `lifecycle-engineering.html` — integrated site-to-structure project engineering lifecycle, with site/geotechnical screening, structural member calculations, corrosion allowance screening, traceable calculation records and links into coating/blasting/QMS workbenches.
 - `frame-analysis.html` / `assets/js/masa-planar-frame-engine.js` — 2D linear-elastic planar-frame direct-stiffness analysis (Euler–Bernoulli elements, 3 DOF/node, nodal loads, reactions and member end forces), with explicit model boundaries and a cantilever benchmark.
 - `tests/planar-frame-engine.test.cjs` — cantilever displacement/rotation/reaction benchmark and mechanism/singularity guards.
@@ -112,3 +112,10 @@ The QC engineering workbench, CAD/BIM take-off page and coating-thickness mappin
 - Transfer is an operator-controlled convenience, not an engineering approval. Verify units, basis, coating scope, measurement method, uncertainty, applicable specification and assumptions before using a transferred value in a calculation or inspection decision.
 
 Regression coverage: `node tests/result-transfer.test.cjs` (numeric parsing, invalid text rejection, unit conversions, temperature conversion, dimension mismatch, package integrity and output selection).
+
+
+## Minimum calculator coverage on every QC page
+- All 33 HTML pages load `assets/js/masa-page-calculator-suite.js`.
+- Each page displays 12 context-ranked calculator cards and exposes the full 49-calculator cross-discipline catalogue through its selector and search.
+- The common engine includes civil quantities, structural mechanics, geotechnical screening, hydraulics, tanks/piping, steel connections, coatings, blasting, corrosion/integrity and thermal calculations.
+- `tests/page-calculator-coverage.test.cjs` enforces page coverage and engine catalogue size; `.github/workflows/page-calculator-coverage.yml` runs syntax, numerical and page-coverage QA.
