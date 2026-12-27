@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://m-amin-saleh-ahmadi.github.io/QC/schemas/engineering-calculation-record.schema.json",
+  "title": "M.A.S.A. QC Engineering Calculation Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "projectId",
+    "assetId",
+    "discipline",
+    "calculationId",
+    "timestamp",
+    "inputs",
+    "outputs",
+    "units",
+    "assumptions",
+    "status"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assetId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "discipline": {
+      "enum": [
+        "site",
+        "geotechnical",
+        "structural",
+        "wind",
+        "integrity",
+        "coatings",
+        "blasting",
+        "inspection",
+        "qms"
+      ]
+    },
+    "calculationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "inputs": {
+      "type": "object"
+    },
+    "outputs": {
+      "type": "object"
+    },
+    "units": {
+      "type": "object"
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "standardEdition": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "screening",
+        "design-input",
+        "verified",
+        "approved"
+      ]
+    },
+    "engineVersion": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

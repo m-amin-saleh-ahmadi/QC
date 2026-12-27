@@ -1,0 +1,39 @@
+name: Comprehensive Engineering Calculator QA
+on:
+  push:
+    branches: [feat/comprehensive-engineering-calculator-suite-20261227]
+    paths:
+      - 'advanced-engineering-calculators.html'
+      - 'assets/js/masa-advanced-engineering-calculators.js'
+      - 'tests/advanced-engineering-calculators.test.cjs'
+      - '.github/workflows/advanced-engineering-calculator-qa.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'advanced-engineering-calculators.html'
+      - 'assets/js/masa-advanced-engineering-calculators.js'
+      - 'tests/advanced-engineering-calculators.test.cjs'
+      - '.github/workflows/advanced-engineering-calculator-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  numerical-and-browser-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check assets/js/masa-advanced-engineering-calculators.js
+      - run: node tests/advanced-engineering-calculators.test.cjs
+      - name: Validate calculator browser script
+        run: |
+          node - <<'NODE'
+          const fs=require('node:fs');const vm=require('node:vm');
+          const html=fs.readFileSync('advanced-engineering-calculators.html','utf8');
+          const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+          if(!scripts.length)throw new Error('No inline browser script found.');
+          scripts.forEach((m,i)=>new vm.Script(m[1],{filename:'advanced-engineering-calculators.html:inline-'+(i+1)}));
+          console.log('Calculator browser JavaScript syntax: PASS');
+          NODE

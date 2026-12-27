@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://m-amin-saleh-ahmadi.github.io/QC/schemas/structural-system-basis.schema.json",
+  "title": "M.A.S.A. QC Structural System Basis of Design",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "recordType",
+    "projectId",
+    "assetId",
+    "material",
+    "gravitySystem",
+    "lateralSystem",
+    "diaphragm",
+    "storeys",
+    "typicalStoreyHeight_m",
+    "typicalBayX_m",
+    "typicalBayY_m",
+    "foundationConcept",
+    "jurisdiction",
+    "governingCode",
+    "groundModelReference",
+    "gravityLoadPath",
+    "lateralLoadPath",
+    "designRisks",
+    "createdAt",
+    "status"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "recordType": {
+      "const": "structural-system-basis-of-design"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assetId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "material": {
+      "type": "string"
+    },
+    "gravitySystem": {
+      "type": "string"
+    },
+    "lateralSystem": {
+      "type": "string"
+    },
+    "diaphragm": {
+      "type": "string"
+    },
+    "storeys": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "typicalStoreyHeight_m": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "typicalBayX_m": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "typicalBayY_m": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "foundationConcept": {
+      "type": "string"
+    },
+    "jurisdiction": {
+      "type": "string"
+    },
+    "governingCode": {
+      "type": "string"
+    },
+    "groundModelReference": {
+      "type": "string"
+    },
+    "gravityLoadPath": {
+      "type": "string"
+    },
+    "lateralLoadPath": {
+      "type": "string"
+    },
+    "designRisks": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "const": "concept-basis-unverified"
+    }
+  }
+}
