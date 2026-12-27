@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 require('../assets/js/masa-advanced-engineering-calculators.js');
 const E=globalThis.MASAAdvancedEngineeringCalculators;
-assert.ok(E&&E.catalog.length>=20);
+assert.ok(E&&E.catalog.length===29);
 let r=E.calculate('concreteVolume',{length_m:2,width_m:3,depth_m:.5});assert.equal(r.results.volume_m3,3);
 r=E.calculate('rebarMass',{diameter_mm:20,length_m:12,count:10});assert.ok(Math.abs(r.results.mass_kg-296.09)<.2);
 r=E.calculate('reynolds',{density_kg_m3:1000,velocity_m_s:1,diameter_m:.1,dynamic_viscosity_Pa_s:.001});assert.equal(r.results.Reynolds_number,100000);
@@ -30,4 +30,4 @@ r=E.calculate('corrosionRate',{initial_thickness_mm:12,current_thickness_mm:10,m
 r=E.calculate('dewPoint',{air_temperature_C:30,relative_humidity_percent:70});assert.ok(r.results.dew_point_C<30);
 for(const [id,v] of [['concreteVolume',{length_m:0,width_m:1,depth_m:1}],['pumpPower',{flow_m3_s:1,head_m:2,efficiency:1.2,density_kg_m3:1000}],['waterContent',{wet_mass_g:10,dry_mass_g:12}],['coatingWft',{target_dft_um:100,volume_solids_percent:0}]])assert.throws(()=>E.calculate(id,v));
 assert.throws(()=>E.calculate('not-a-calculator',{}));
-console.log('PASS: '+E.catalog.length+' calculator catalog entries; 24 numerical regression cases; invalid-input guards.');
+console.log('PASS: '+E.catalog.length+' calculator catalog entries; 25 numerical regression cases; invalid-input guards.');
