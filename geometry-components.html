@@ -15,4 +15,5 @@ $('calcSelect').addEventListener('change',draw);draw();
 $('calcRun').addEventListener('click',()=>{try{const c=E.calculators.find(x=>x.id===$('calcSelect').value),v={};c.fields.forEach(x=>v[x[0]]=Number($('v_'+x[0]).value));const r=E.calculate(c.id,v);$('calcResult').innerHTML=Object.entries(r).filter(([k,x])=>typeof x==='number').map(([k,x])=>'<div class="metric"><small>'+k.replaceAll('_',' ')+'</small><strong>'+Number(x).toLocaleString(undefined,{maximumFractionDigits:5})+'</strong></div>').join('')+(r.note?'<div class="note">'+r.note+'</div>':'');}catch(e){$('calcResult').innerHTML='<div class="note">'+e.message+'</div>';}});
 })();
 </script><script src="https://m-amin-saleh-ahmadi.github.io/assets/js/masa-global-footer.js" defer></script>
+<script src="https://m-amin-saleh-ahmadi.github.io/assets/js/masa-domain-explorer.js" defer></script>
 </body></html>
