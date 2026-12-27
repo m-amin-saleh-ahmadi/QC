@@ -21,3 +21,10 @@ assert.match(js,/Select one profile face at a time/);
 assert.match(js,/duplicate coordinate on face/);
 
 assert.ok(js.includes("typeof v==='string'"));
+
+
+assert.match(html,/id="shareNetwork"/,'QC DFT share control missing');
+assert.match(html,/masa-federation-bridge\.js/,'QC DFT page does not load federation bridge');
+assert.match(js,/masa:result-ready/,'QC DFT result event missing');
+assert.match(js,/source_site:'qc'/,'QC source identity missing');
+assert.match(js,/visualization:'IDW contour; not measurement data'/,'QC exchange must distinguish interpolation from readings');
