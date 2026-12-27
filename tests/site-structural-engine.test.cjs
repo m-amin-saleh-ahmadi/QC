@@ -12,7 +12,7 @@ assert.ok(Math.abs(r.verticalStressIncrease_kPa-19.098593)<1e-5);
 r=E.meyerhofStripBearing({width_m:2,embedment_m:1,cohesion_kPa:0,unitWeight_kN_m3:18,frictionAngle_deg:30,factorOfSafety:3});
 assert.ok(r.grossUltimate_kPa>0&&r.grossAllowable_kPa>0&&r.Nq>1);
 r=E.primaryConsolidation({layerThickness_m:3,initialVoidRatio:0.8,compressionIndex:0.3,recompressionIndex:0.05,initialEffectiveStress_kPa:100,stressIncrease_kPa:200,preconsolidationStress_kPa:150});
-assert.ok(Math.abs(r.primaryConsolidationSettlement_mm-161.5)<1);
+assert.ok(Math.abs(r.primaryConsolidationSettlement_mm-165.189269419964)<1);
 r=E.immediateCircularSettlement({contactPressure_kPa:150,radius_m:1.5,elasticModulus_kPa:20000,poissonRatio:0.3});
 assert.ok(Math.abs(r.immediateSettlement_mm-20.475)<1e-9);
 r=E.rankineActiveEarthPressure({height_m:6,unitWeight_kN_m3:18,frictionAngle_deg:30,surcharge_kPa:10});
