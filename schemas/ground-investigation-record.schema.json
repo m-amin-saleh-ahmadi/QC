@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://m-amin-saleh-ahmadi.github.io/QC/schemas/ground-investigation-record.schema.json",
+  "title": "M.A.S.A. QC Borehole Ground Investigation Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "recordType",
+    "projectId",
+    "assetId",
+    "boreholeId",
+    "groundDatum_m",
+    "groundwaterDepth_m",
+    "investigationDate",
+    "layers",
+    "createdAt",
+    "status"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "recordType": {
+      "const": "borehole-ground-investigation"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assetId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "boreholeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "groundDatum_m": {
+      "type": "number"
+    },
+    "groundwaterDepth_m": {
+      "type": "number",
+      "minimum": 0
+    },
+    "investigationDate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "top",
+          "bottom",
+          "material",
+          "uscs",
+          "spt",
+          "qc",
+          "sample"
+        ],
+        "properties": {
+          "top": {
+            "type": "number",
+            "minimum": 0
+          },
+          "bottom": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "material": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uscs": {
+            "type": "string"
+          },
+          "spt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "qc": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "sample": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "const": "field-observation-unverified"
+    }
+  }
+}
