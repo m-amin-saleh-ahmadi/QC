@@ -30,4 +30,4 @@ r=E.calculate('corrosionRate',{initial_thickness_mm:12,current_thickness_mm:10,m
 r=E.calculate('dewPoint',{air_temperature_C:30,relative_humidity_percent:70});assert.ok(r.results.dew_point_C<30);
 for(const [id,v] of [['concreteVolume',{length_m:0,width_m:1,depth_m:1}],['pumpPower',{flow_m3_s:1,head_m:2,efficiency:1.2,density_kg_m3:1000}],['waterContent',{wet_mass_g:10,dry_mass_g:12}],['coatingWft',{target_dft_um:100,volume_solids_percent:0}],['rebarMass',{diameter_mm:16,length_m:2,count:1.5}],['boltedBearing',{shear_kN:10,bolt_count:2.5}]])assert.throws(()=>E.calculate(id,v));
 assert.throws(()=>E.calculate('not-a-calculator',{}));
-console.log('PASS: '+E.catalog.length+' calculator catalog entries; 25 numerical regression cases plus invalid-input guards; invalid-input guards.');
+console.log('PASS: '+E.catalog.length+' calculator catalog entries; 25 numerical regression cases; invalid-input guards.');
