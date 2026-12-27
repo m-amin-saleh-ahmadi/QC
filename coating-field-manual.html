@@ -96,4 +96,5 @@ function qcDftStats(){const o=document.getElementById('qc-dftout');try{const s=d
 function qcArea(){const o=document.getElementById('qc-aout');try{const [d,h]=qcVals(['qc-d','qc-h']);if(d<0||h<0)throw Error('Diameter and height must be non-negative.');o.textContent='External cylindrical shell area = '+(Math.PI*d*h).toPrecision(9)+' m². Excludes ends, roof, floor and appurtenances.';}catch(e){o.textContent='Input error: '+e.message}}
 function qcSalt(){const o=document.getElementById('qc-sout');try{const [x]=qcVals(['qc-salt']);if(x<0)throw Error('Salt loading cannot be negative.');o.textContent=x.toPrecision(8)+' µg/cm² = '+(10*x).toPrecision(8)+' mg/m².';}catch(e){o.textContent='Input error: '+e.message}}
 </script><script src="https://m-amin-saleh-ahmadi.github.io/assets/js/masa-global-footer.js" defer></script>
+<script src="https://m-amin-saleh-ahmadi.github.io/assets/js/masa-domain-explorer.js" defer></script>
 </body></html>
