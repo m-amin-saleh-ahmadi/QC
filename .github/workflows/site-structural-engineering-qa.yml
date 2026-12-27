@@ -5,6 +5,9 @@ on:
     paths:
       - 'lifecycle-engineering.html'
       - 'assets/js/masa-site-structural-engine.js'
+      - 'assets/js/masa-planar-frame-engine.js'
+      - 'frame-analysis.html'
+      - 'tests/planar-frame-engine.test.cjs'
       - 'tests/site-structural-engine.test.cjs'
       - '.github/workflows/site-structural-engineering-qa.yml'
   pull_request:
@@ -26,6 +29,8 @@ jobs:
         with:
           node-version: 22
       - run: node --check assets/js/masa-site-structural-engine.js
+      - run: node --check assets/js/masa-planar-frame-engine.js
+      - run: node tests/planar-frame-engine.test.cjs
       - run: node tests/site-structural-engine.test.cjs
       - name: Regression-test connected specialist engines
         run: |
