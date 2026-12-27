@@ -74,10 +74,10 @@ const api={
   const q=0.5*airDensity_kg_m3*windSpeed_m_s**2;
   return {velocityPressure_kPa:q/1000,force_kN:q*forceCoefficient*area_m2/1000,assumptions:'Basic dynamic pressure only, with user-supplied air density and force coefficient; not a code wind design. No terrain, height, gust, directionality, topography, internal pressure or load combinations.'};
  },
- corrosionAllowance({nominalThickness_mm,corrosionAllowance_mm,measuredThickness_mm=0}){
-  positive(nominalThickness_mm,'Nominal thickness');nonnegative(corrosionAllowance_mm,'Corrosion allowance');nonnegative(measuredThickness_mm,'Measured thickness');
+ corrosionAllowance({nominalThickness_mm,corrosionAllowance_mm,measuredThickness_mm=null}){
+  positive(nominalThickness_mm,'Nominal thickness');nonnegative(corrosionAllowance_mm,'Corrosion allowance');if(measuredThickness_mm!==null)nonnegative(measuredThickness_mm,'Measured thickness');
   const designMin=nominalThickness_mm-corrosionAllowance_mm;
-  return {remainingAllowance_mm:measuredThickness_mm?measuredThickness_mm-designMin:null,minimumScreeningThickness_mm:designMin,assumptions:'Simple arithmetic screening only; not a fitness-for-service assessment. No corrosion-rate projection, pitting, structural stress, flaw assessment or code minimum thickness.'};
+  return {remainingAllowance_mm:measuredThickness_mm===null?null:measuredThickness_mm-designMin,minimumScreeningThickness_mm:designMin,assumptions:'Simple arithmetic screening only; not a fitness-for-service assessment. No corrosion-rate projection, pitting, structural stress, flaw assessment or code minimum thickness.'};
  }
 };
 root.MASASiteStructuralEngine=Object.freeze(api);
