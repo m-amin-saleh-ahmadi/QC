@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 require('../assets/js/masa-advanced-engineering-calculators.js');
 const E=globalThis.MASAAdvancedEngineeringCalculators;
-assert.ok(E&&E.catalog.length===29);
+assert.ok(E&&E.catalog.length===49);
 let r=E.calculate('concreteVolume',{length_m:2,width_m:3,depth_m:.5});assert.equal(r.results.volume_m3,3);
 r=E.calculate('rebarMass',{diameter_mm:20,length_m:12,count:10});assert.ok(Math.abs(r.results.mass_kg-296.09)<.2);
 r=E.calculate('reynolds',{density_kg_m3:1000,velocity_m_s:1,diameter_m:.1,dynamic_viscosity_Pa_s:.001});assert.equal(r.results.Reynolds_number,100000);
@@ -29,5 +29,27 @@ r=E.calculate('coatingQuantity',{area_m2:100,target_dft_um:200,volume_solids_per
 r=E.calculate('corrosionRate',{initial_thickness_mm:12,current_thickness_mm:10,minimum_thickness_mm:8,elapsed_years:4});assert.equal(r.results.remaining_life_years,4);
 r=E.calculate('dewPoint',{air_temperature_C:30,relative_humidity_percent:70});assert.ok(r.results.dew_point_C<30);
 for(const [id,v] of [['concreteVolume',{length_m:0,width_m:1,depth_m:1}],['pumpPower',{flow_m3_s:1,head_m:2,efficiency:1.2,density_kg_m3:1000}],['waterContent',{wet_mass_g:10,dry_mass_g:12}],['coatingWft',{target_dft_um:100,volume_solids_percent:0}],['rebarMass',{diameter_mm:16,length_m:2,count:1.5}],['boltedBearing',{shear_kN:10,bolt_count:2.5}]])assert.throws(()=>E.calculate(id,v));
+
+r=E.calculate('plateArea',{length_m:2,width_m:4});assert.equal(r.results.area_m2,8);
+r=E.calculate('cylinderShell',{diameter_m:2,length_m:10,include_ends:1});assert.ok(r.results.total_area_m2>r.results.shell_area_m2);
+r=E.calculate('pipeInternalVolume',{internal_diameter_mm:100,length_m:10});assert.ok(r.results.capacity_litres>0);
+r=E.calculate('pipeExternalArea',{external_diameter_mm:114,length_m:12});assert.ok(r.results.external_area_m2>0);
+r=E.calculate('tankLiquidCapacity',{diameter_m:10,liquid_height_m:8});assert.ok(r.results.liquid_volume_m3>0);
+r=E.calculate('annularSection',{outer_diameter_mm:100,inner_diameter_mm:80});assert.ok(r.results.area_mm2>0);
+r=E.calculate('solidCircularSection',{diameter_mm:50});assert.ok(r.results.polar_moment_mm4>0);
+r=E.calculate('rectangularSection',{width_mm:100,depth_mm:200});assert.equal(r.results.area_mm2,20000);
+r=E.calculate('eulerBuckling',{elastic_modulus_GPa:200,inertia_cm4:1000,effective_length_m:3,effective_length_factor:1});assert.ok(r.results.euler_critical_load_kN>0);
+r=E.calculate('columnAxialStress',{axial_load_kN:100,area_mm2:1000,elastic_modulus_GPa:200});assert.equal(r.results.axial_stress_MPa,100);
+r=E.calculate('thermalRestraint',{elastic_modulus_GPa:200,coefficient_per_C:12e-6,temperature_change_C:50});assert.ok(Math.abs(r.results.thermal_stress_MPa-120)<1e-9);
+r=E.calculate('steelSelfWeight',{area_mm2:1000,length_m:10,density_kg_m3:7850});assert.ok(r.results.mass_kg>0);
+r=E.calculate('weldMetalMass',{leg_size_mm:6,total_weld_length_m:10,density_kg_m3:7850});assert.ok(r.results.idealized_weld_mass_kg>0);
+r=E.calculate('abrasiveQuantity',{surface_area_m2:100,abrasive_rate_kg_m2:20,loss_percent:15});assert.equal(r.results.planned_abrasive_kg,2300);
+r=E.calculate('blastProductivity',{surface_area_m2:100,productivity_m2_h:10,operator_count:2,utilization_percent:80});assert.equal(r.results.estimated_duration_h,6.25);
+r=E.calculate('wftThinner',{target_dft_um:200,volume_solids_percent:60,thinner_percent:10});assert.ok(r.results.adjusted_theoretical_wft_um>200/.6);
+r=E.calculate('saltConversion',{salt_ug_cm2:2});assert.equal(r.results.salt_loading_mg_m2,20);
+r=E.calculate('dftStatistics',{readings_um:'180, 190, 200'});assert.equal(r.results.mean_dft_um,190);
+r=E.calculate('pipeFlowContinuity',{flow_m3_s:.01,diameter_mm:100});assert.ok(r.results.mean_velocity_m_s>0);
+r=E.calculate('bearingStress',{load_kN:100,plate_thickness_mm:10,bearing_length_mm:20});assert.equal(r.results.average_bearing_stress_MPa,500);
+
 assert.throws(()=>E.calculate('not-a-calculator',{}));
-console.log('PASS: '+E.catalog.length+' calculator catalog entries; 25 numerical regression cases; invalid-input guards.');
+console.log('PASS: '+E.catalog.length+' calculator catalog entries; 45 numerical regression cases; invalid-input guards.');
