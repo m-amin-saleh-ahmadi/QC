@@ -1,0 +1,37 @@
+name: QC Page Calculator Coverage
+on:
+  push:
+    branches: [feat/integrated-site-to-structure-20261227]
+    paths:
+      - '*.html'
+      - 'materials/*.html'
+      - 'research/*.html'
+      - 'assets/js/masa-advanced-engineering-calculators.js'
+      - 'assets/js/masa-page-calculator-suite.js'
+      - 'tests/page-calculator-coverage.test.cjs'
+      - '.github/workflows/page-calculator-coverage.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - '*.html'
+      - 'materials/*.html'
+      - 'research/*.html'
+      - 'assets/js/masa-advanced-engineering-calculators.js'
+      - 'assets/js/masa-page-calculator-suite.js'
+      - 'tests/page-calculator-coverage.test.cjs'
+      - '.github/workflows/page-calculator-coverage.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  page-coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check assets/js/masa-advanced-engineering-calculators.js
+      - run: node --check assets/js/masa-page-calculator-suite.js
+      - run: node tests/advanced-engineering-calculators.test.cjs
+      - run: node tests/page-calculator-coverage.test.cjs
