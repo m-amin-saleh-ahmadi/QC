@@ -27,12 +27,21 @@ jobs:
           node-version: 22
       - run: node --check assets/js/masa-site-structural-engine.js
       - run: node tests/site-structural-engine.test.cjs
+      - name: Regression-test connected specialist engines
+        run: |
+          node tests/coating-engine.test.js
+          node tests/steel-engine.test.js
+          node tests/geometric-calculators.test.cjs
+          node tests/advanced-mcda.test.cjs
+          node tests/cad-bim-takeoff.test.cjs
+          node tests/thickness-mapping.test.cjs
+          node tests/quality-management-engine.test.cjs
       - name: Parse lifecycle browser script
         run: |
           node - <<'NODE'
           const fs=require('node:fs');const vm=require('node:vm');
           const html=fs.readFileSync('lifecycle-engineering.html','utf8');
-          const scripts=[...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
           if(!scripts.length)throw new Error('No inline browser script found.');
           scripts.forEach((m,i)=>new vm.Script(m[1],{filename:'lifecycle-engineering.html:inline-'+(i+1)}));
           console.log('Lifecycle browser JavaScript syntax: PASS');
