@@ -9,6 +9,12 @@ assert.ok(Math.abs(r.poreWaterPressure_kPa-58.8399)<0.01);
 assert.ok(Math.abs(r.effectiveVerticalStress_kPa-133.1601)<0.02);
 r=E.boussinesqPointLoad({load_kN:1000,depth_m:5,radialDistance_m:0});
 assert.ok(Math.abs(r.verticalStressIncrease_kPa-19.098593)<1e-5);
+r=E.meyerhofStripBearing({width_m:2,embedment_m:1,cohesion_kPa:0,unitWeight_kN_m3:18,frictionAngle_deg:30,factorOfSafety:3});
+assert.ok(r.grossUltimate_kPa>0&&r.grossAllowable_kPa>0&&r.Nq>1);
+r=E.primaryConsolidation({layerThickness_m:3,initialVoidRatio:0.8,compressionIndex:0.3,recompressionIndex:0.05,initialEffectiveStress_kPa:100,stressIncrease_kPa:200,preconsolidationStress_kPa:150});
+assert.ok(Math.abs(r.primaryConsolidationSettlement_mm-161.5)<1);
+r=E.immediateCircularSettlement({contactPressure_kPa:150,radius_m:1.5,elasticModulus_kPa:20000,poissonRatio:0.3});
+assert.ok(Math.abs(r.immediateSettlement_mm-20.475)<1e-9);
 r=E.rankineActiveEarthPressure({height_m:6,unitWeight_kN_m3:18,frictionAngle_deg:30,surcharge_kPa:10});
 assert.ok(Math.abs(r.activeCoefficient_Ka-1/3)<1e-12);
 assert.ok(Math.abs(r.totalResultant_kN_m-128)<1e-9);
@@ -34,6 +40,7 @@ for(const fn of [
 ()=>E.boussinesqPointLoad({load_kN:10,depth_m:0,radialDistance_m:0}),
 ()=>E.rankineActiveEarthPressure({height_m:2,unitWeight_kN_m3:18,frictionAngle_deg:90}),
 ()=>E.rectangularSection({width_mm:0,depth_mm:2}),
+()=>E.primaryConsolidation({layerThickness_m:3,initialVoidRatio:-0.2,compressionIndex:0.3,recompressionIndex:0.05,initialEffectiveStress_kPa:100,stressIncrease_kPa:200,preconsolidationStress_kPa:150}),
 ()=>E.eulerBuckling({length_m:3,effectiveLengthFactor:0,elasticModulus_GPa:200,inertia_cm4:1000})
 ])assert.throws(fn);
 console.log('PASS: site, geotechnical, structural and integrity screening regression tests.');
