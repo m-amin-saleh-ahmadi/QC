@@ -10,6 +10,10 @@ This repository is intended for GitHub Pages:
 - Expected site URL: https://m-amin-saleh-ahmadi.github.io/QC/
 
 ## Main entry points
+- `lifecycle-engineering.html` — integrated site-to-structure project engineering lifecycle, with site/geotechnical screening, structural member calculations, corrosion allowance screening, traceable calculation records and links into coating/blasting/QMS workbenches.
+- `assets/js/masa-site-structural-engine.js` — independent SI-based calculation engine for effective stress, Boussinesq point-load stress, Rankine active earth pressure, section properties, beam response, Euler buckling, basic wind pressure and corrosion-allowance screening.
+- `schemas/engineering-calculation-record.schema.json` — versioned project/asset calculation-record contract for interoperable discipline outputs.
+- `tests/site-structural-engine.test.cjs` and `.github/workflows/site-structural-engineering-qa.yml` — numerical and browser-script regression validation.
 - `index.html` — M.A.S.A. QC dashboard and entry to specialist modules.
 - `fractal-qms.html` — recursive project-to-evidence architecture, parent–child data contract, repeatable quality lifecycle, module navigation, roll-up KPIs and governance boundaries.
 - `coating-lab.html` — coating, blasting, environment and defect-diagnosis calculators.
