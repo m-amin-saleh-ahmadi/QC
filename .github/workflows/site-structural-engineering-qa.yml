@@ -1,0 +1,39 @@
+name: Site-to-Structure Engineering QA
+on:
+  push:
+    branches: [main, feat/integrated-site-to-structure-20261227]
+    paths:
+      - 'lifecycle-engineering.html'
+      - 'assets/js/masa-site-structural-engine.js'
+      - 'tests/site-structural-engine.test.cjs'
+      - '.github/workflows/site-structural-engineering-qa.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'lifecycle-engineering.html'
+      - 'assets/js/masa-site-structural-engine.js'
+      - 'tests/site-structural-engine.test.cjs'
+      - '.github/workflows/site-structural-engineering-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  numerical-and-browser-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check assets/js/masa-site-structural-engine.js
+      - run: node tests/site-structural-engine.test.cjs
+      - name: Parse lifecycle browser script
+        run: |
+          node - <<'NODE'
+          const fs=require('node:fs');const vm=require('node:vm');
+          const html=fs.readFileSync('lifecycle-engineering.html','utf8');
+          const scripts=[...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          if(!scripts.length)throw new Error('No inline browser script found.');
+          scripts.forEach((m,i)=>new vm.Script(m[1],{filename:'lifecycle-engineering.html:inline-'+(i+1)}));
+          console.log('Lifecycle browser JavaScript syntax: PASS');
+          NODE
