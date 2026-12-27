@@ -35,6 +35,8 @@ assert.ok(Math.abs(r.velocityPressure_kPa-0.98)<1e-12);
 assert.ok(Math.abs(r.force_kN-23.52)<1e-9);
 r=E.corrosionAllowance({nominalThickness_mm:12,corrosionAllowance_mm:2,measuredThickness_mm:11});
 assert.equal(r.remainingAllowance_mm,1);
+r=E.corrosionAllowance({nominalThickness_mm:12,corrosionAllowance_mm:2,measuredThickness_mm:0});
+assert.equal(r.remainingAllowance_mm,-10);
 for(const fn of [
 ()=>E.effectiveStress({depth:-1,waterTable:4,gammaDry:18,gammaSat:20}),
 ()=>E.boussinesqPointLoad({load_kN:10,depth_m:0,radialDistance_m:0}),
