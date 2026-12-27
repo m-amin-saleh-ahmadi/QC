@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0.0",
+  "node_id": "qc",
+  "kind": "specialist-site",
+  "repository": "m-amin-saleh-ahmadi/QC",
+  "url": "https://m-amin-saleh-ahmadi.github.io/QC/",
+  "parent": "applied-domain",
+  "domain": "applied-engineering-and-professional-practice",
+  "scope": "Protective coatings, abrasive blasting, corrosion control, industrial inspection, NDT, geometric surface take-off, QMS and asset integrity.",
+  "non_scope": [
+    "General multi-hazard risk engine",
+    "Civil engineering exam question authority",
+    "Unapproved transfer of project records to public content"
+  ],
+  "capabilities": [
+    "coating and lining calculations",
+    "abrasive blasting and surface preparation",
+    "WFT/DFT and paint consumption",
+    "tank, pipe and steel geometry take-off",
+    "inspection and test planning",
+    "NCR/CAPA and quality management",
+    "material and batch traceability",
+    "risk-based asset integrity evidence"
+  ],
+  "children": [
+    "coating-science",
+    "abrasive-blasting",
+    "geometry-and-takeoff",
+    "inspection-and-testing",
+    "thickness-mapping",
+    "quality-management",
+    "material-traceability",
+    "engineering-calculators"
+  ],
+  "inputs": [
+    "approved project specifications",
+    "asset geometry and drawings",
+    "product technical data sheets",
+    "inspection readings and environmental measurements",
+    "material batch and certificate references",
+    "sanitised asset criticality context"
+  ],
+  "outputs": [
+    "calculation sheets and quantity estimates",
+    "inspection and test records",
+    "DFT maps and reports",
+    "NCR/CAPA evidence",
+    "material traceability records",
+    "sanitised asset-integrity indicators"
+  ],
+  "lateral_routes": [
+    {
+      "target": "risk",
+      "rationale": "asset criticality and risk-based inspection",
+      "mode": "curated-reference-or-reviewed-handoff"
+    },
+    {
+      "target": "rd",
+      "rationale": "materials and exposure research",
+      "mode": "curated-reference-or-reviewed-handoff"
+    },
+    {
+      "target": "cee",
+      "rationale": "generalised civil/materials learning examples",
+      "mode": "curated-reference-or-reviewed-handoff"
+    },
+    {
+      "target": "mhrp",
+      "rationale": "industrial resilience knowledge",
+      "mode": "curated-reference-or-reviewed-handoff"
+    }
+  ],
+  "flow_roles": {
+    "inbound": [
+      "operator-controlled project inputs",
+      "approved specifications",
+      "reviewed risk context"
+    ],
+    "outbound": [
+      "controlled project-local records",
+      "calculation exports",
+      "sanitised indicators only after review"
+    ],
+    "feedback": [
+      "validation findings",
+      "method or source corrections",
+      "versioned review outcomes"
+    ]
+  },
+  "governance": {
+    "deployment": "independent GitHub Pages workflow",
+    "shared_navigation": "discovery-only",
+    "cross_site_writes": "not enabled by navigation",
+    "secrets": "never commit credentials or tokens",
+    "approval": "required for public or social publication"
+  },
+  "validation": {
+    "status": "describe-per-module",
+    "scientific_validation": "must be documented per method; repository structure tests are not scientific validation"
+  }
+}
