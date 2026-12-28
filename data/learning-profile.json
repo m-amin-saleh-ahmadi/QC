@@ -36,7 +36,8 @@
         "time_series_forecasting"
       ],
       "physics": [
-        "heat_diffusion_1d"
+        "heat_diffusion_1d",
+        "arrhenius_cure_kinetics"
       ],
       "learning_mode": "hybrid-pinn"
     },
@@ -77,7 +78,8 @@
   "physics_plugins": [
     "fick_diffusion_1d",
     "heat_diffusion_1d",
-    "elasticity_1d"
+    "elasticity_1d",
+    "arrhenius_cure_kinetics"
   ],
   "governance": {
     "training_status": "framework-and-tests-only",
