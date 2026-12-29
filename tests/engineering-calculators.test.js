@@ -16,4 +16,11 @@ r=E.calculate('dftuniformity',{readings:'400,500,600',min:350,max:650});assert.e
 r=E.calculate('repairpaint',{area:10,dft:200,vs:50,loss:25});close(r.required,5);
 assert.throws(()=>E.calculate('pipearea',{od:0.2,id:0.25,length:5}));
 assert.throws(()=>E.calculate('remaininglife',{actual:6,minimum:7,rate:0.2}));
-console.log('Engineering extension tests passed: '+E.calculators.length+' calculators.');
+
+r=E.calculate('dewmargin',{temp:-5,rh:80,surface:0});assert.ok(Number.isFinite(r.dewPoint));
+assert.throws(()=>E.calculate('dewmargin',{temp:-46,rh:80,surface:0}),/between/);
+assert.throws(()=>E.calculate('adhesionstats',{readings:'7,NaN,8',minimum:5}),/non-numeric/);
+assert.throws(()=>E.calculate('dftuniformity',{readings:'400,-1,500',min:300,max:600}),/negative/);
+assert.throws(()=>E.calculate('samplearea',{area:100,unitarea:10,samples:2.5}),/integer/);
+assert.throws(()=>E.calculate('corrosionrate',{initial:12,final:11,years:0}));
+\nconsole.log('Engineering extension tests passed: '+E.calculators.length+' calculators.');
