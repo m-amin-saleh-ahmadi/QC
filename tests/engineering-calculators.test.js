@@ -24,4 +24,20 @@ assert.throws(()=>E.calculate('dftuniformity',{readings:'400,-1,500',min:300,max
 assert.throws(()=>E.calculate('samplearea',{area:100,unitarea:10,samples:2.5}),/integer/);
 assert.throws(()=>E.calculate('corrosionrate',{initial:12,final:11,years:0}));
 
+
+r=E.calculate('roughpaint',{area:100,coats:2,dft:150,vs:60,kr:1.1,te:80,residue:1});
+close(r.ideal,50);close(r.adjusted,69.75);
+r=E.calculate('mixvs',{va:4,vsa:70,vb:1,vsb:40});close(r.mixedVS,64);
+r=E.calculate('blastmediaflow',{feed:10,hours:2,util:75});close(r.shiftMass,900);
+r=E.calculate('nozzlewear',{new:6.5,current:7.15});close(r.wearPct,10);close(r.areaRatio,1.21);
+assert.throws(()=>E.calculate('coverage',{vs:60,dft:0}),/DFT/);
+assert.throws(()=>E.calculate('wft',{dft:100,vs:0}),/Volume solids/);
+assert.throws(()=>E.calculate('dft',{wft:0,vs:60}),/WFT/);
+assert.throws(()=>E.calculate('salt',{conc:10,vol:0,area:.001}),/Extraction volume/);
+assert.throws(()=>E.calculate('mixvs',{va:4,vsa:105,vb:1,vsb:40}),/volume solids/);
+assert.throws(()=>E.calculate('roughpaint',{area:100,coats:1.5,dft:150,vs:60,kr:1.1,te:80,residue:1}),/positive integer/);
+assert.throws(()=>E.calculate('roughpaint',{area:100,coats:2,dft:150,vs:60,kr:1.1,te:0,residue:1}),/transfer efficiency/);
+assert.throws(()=>E.calculate('blastmediaflow',{feed:10,hours:2,util:101}),/cannot exceed/);
+assert.throws(()=>E.calculate('nozzlewear',{new:7,current:6.5}),/smaller than its new-orifice/);
+
 console.log('Engineering extension tests passed: '+E.calculators.length+' calculators.');
