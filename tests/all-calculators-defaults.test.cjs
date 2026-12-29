@@ -3,7 +3,8 @@ const assert=require('node:assert/strict');
 require('../coating-engine.js');
 require('../engineering-calculators.js');
 const C=globalThis.MASACoatingEngine;
-require('../quality-control-engine.js');\nconst Q=globalThis.MASAQualityEngine;
+require('../quality-control-engine.js');
+const Q=globalThis.MASAQualityEngine;
 const S=require('../steel-engine.js');
 const finiteTree=(value,path='result')=>{
  if(typeof value==='number')assert.ok(Number.isFinite(value),path+' must be finite');
