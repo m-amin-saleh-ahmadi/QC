@@ -30,4 +30,5 @@ assert.throws(()=>E.calculate('profile',{measmin:100,measmax:80,specmin:50,specm
 assert.throws(()=>E.calculate('samplearea',{area:100,unitarea:10,samples:2.5}));
 assert.throws(()=>E.calculate('efficiency',{recovered:1100,used:1000}));
 assert.throws(()=>E.calculate('air',{demand:5,count:1.5,reserve:20,capacity:10}));
-\nconsole.log('Coating engineering engine tests passed: '+E.calculators.length+' calculators, '+E.defects.length+' defect guides.');
+
+console.log('Coating engineering engine tests passed: '+E.calculators.length+' calculators, '+E.defects.length+' defect guides.');
