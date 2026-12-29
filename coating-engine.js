@@ -46,7 +46,57 @@ const defects=[
 ['contam','Embedded abrasive / Dust contamination','باقی‌ماندن ساینده و گردوغبار','Inadequate blow-down/vacuum; contaminated compressed air; poor abrasive recovery; recontamination.','Inspect cleanliness; test compressed air and dust; re-clean and re-inspect before coating.','Maintain clean dry air, abrasive control and enclosed-work housekeeping.'],
 ['cure','Soft film / Slow cure','نرمی فیلم و کندی پخت','Low temperature; incorrect mix ratio; poor mixing; expired pot life; wrong component; excessive thickness.','Verify batch records, ratio, temperature and cure time; test hardness/solvent resistance as specified; remove uncured film if required.','Calibrate dispensing, mix thoroughly and track batch/pot life.']
 ].map(x=>({id:x[0],title:{en:x[1],fa:x[2]},causes:x[3],actions:x[4],prevention:x[5]}));
-function validate(id,raw){const c=calculators.find(x=>x.id===id);if(!c)throw Error('Unknown calculator');const v={};for(const f of c.fields){const val=raw[f[0]];if(f[0]==='readings'||f[0]==='layers')v[f[0]]=String(val??'');else{const n=Number(val);if(val===null||val===undefined||String(val).trim()===''||!Number.isFinite(n))throw Error('Invalid input: '+f[0]);v[f[0]]=n;}}for(const [k,x] of Object.entries(v))if(typeof x==='number'&&x<0)throw Error('Negative input is not allowed: '+k);if(['coverage','quantity','wft','dft','stripe'].includes(id)&&!(v.vs>0&&v.vs<=100))throw Error('Volume solids must be > 0 and ≤ 100%.');if(id==='quantity'&&v.loss>=100)throw Error('Loss must be less than 100%.');if(id==='climate'&&v.rh>100)throw Error('RH cannot exceed 100%.');if(id==='dew'&&!(v.rh>0&&v.rh<=100))throw Error('RH must be greater than 0 and ≤ 100%.');if(id==='mixvol'||id==='mixmass')if(v.ra+v.rb<=0)throw Error('Mix ratio sum must be positive.');if(id==='potlife'&&v.pot<=0)throw Error('Pot life must be positive.');if(id==='cure'&&v.required<=0)throw Error('Required cure time must be positive.');if(id==='salt'&&v.area<=0)throw Error('Tested area must be positive.');if(id==='blastprod'&&v.hours<=0)throw Error('Productive hours must be positive.');if(id==='air'&&v.count<=0)throw Error('Nozzle count must be positive.');if(id==='efficiency'&&v.used<=0)throw Error('Issued abrasive must be positive.');if(id==='holiday'&&v.set<=0)throw Error('Specified voltage must be positive.');if(id==='thickness'&&v.min>v.max)throw Error('Minimum thickness exceeds maximum.');return c.run(v);}
+function parseReadings(raw,key){
+ const text=String(raw??'').trim();
+ if(!text)throw Error(key+' requires at least one numeric reading.');
+ const tokens=text.split(/[,;\\s]+/);
+ const values=tokens.map(Number);
+ if(values.some(x=>!Number.isFinite(x)))throw Error(key+' contains a non-numeric or non-finite value.');
+ if(values.some(x=>x<0))throw Error(key+' cannot contain negative readings.');
+ return values;
+}
+function validate(id,raw){
+ const c=calculators.find(x=>x.id===id);if(!c)throw Error('Unknown calculator');
+ if(!raw||typeof raw!=='object')throw Error('Calculator inputs must be an object.');
+ const v={};
+ for(const f of c.fields){
+  const key=f[0],val=raw[key];
+  if(key==='readings'||key==='layers')v[key]=parseReadings(val,key);
+  else{
+   if(val===null||val===undefined||String(val).trim()==='')throw Error('Invalid input: '+key);
+   const n=Number(val);if(!Number.isFinite(n))throw Error('Invalid input: '+key);v[key]=n;
+  }
+ }
+ for(const [k,x] of Object.entries(v))if(typeof x==='number'&&x<0&&!['temp','surface'].includes(k))throw Error('Negative input is not allowed: '+k);
+ const validTemp=t=>Number.isFinite(t)&&t>=-45&&t<=60;
+ if(['coverage','quantity','wft','dft','stripe'].includes(id)&&!(v.vs>0&&v.vs<=100))throw Error('Volume solids must be > 0 and ≤ 100%.');
+ if(id==='quantity'&&v.loss>=100)throw Error('Application loss must be less than 100%.');
+ if(id==='stripe'&&v.loss>=100)throw Error('Reserve allowance must be less than 100%.');
+ if(id==='climate'){
+  if(!(v.rh>0&&v.rh<=100&&v.rhmax>0&&v.rhmax<=100))throw Error('Relative humidity values must be > 0 and ≤ 100%.');
+  if(!validTemp(v.temp)||!validTemp(v.surface))throw Error('Magnus dew-point temperatures must be between −45 and 60 °C.');
+  if(v.tmin>v.tmax)throw Error('Minimum surface temperature exceeds maximum.');
+  if(v.margin<0)throw Error('Required dew-point margin cannot be negative.');
+ }
+ if(id==='dew'||id==='dewmargin'){
+  if(!(v.rh>0&&v.rh<=100))throw Error('RH must be > 0 and ≤ 100%.');
+  if(!validTemp(v.temp)||!validTemp(v.surface))throw Error('Magnus dew-point temperatures must be between −45 and 60 °C.');
+ }
+ if(id==='mixvol'||id==='mixmass')if(v.ra+v.rb<=0)throw Error('Mix ratio sum must be positive.');
+ if(id==='potlife'&&v.pot<=0)throw Error('Pot life must be positive.');
+ if(id==='cure'&&v.required<=0)throw Error('Required cure time must be positive.');
+ if(id==='salt'&&v.area<=0)throw Error('Tested area must be positive.');
+ if(id==='blastprod'&&v.hours<=0)throw Error('Productive hours must be positive.');
+ if(id==='air'&&(!(v.count>0)||!Number.isInteger(v.count)||v.capacity<=0))throw Error('Nozzle count must be a positive integer and compressor FAD must be positive.');
+ if(id==='efficiency'&&(v.used<=0||v.recovered>v.used))throw Error('Issued abrasive must be positive and recovered mass cannot exceed issued mass.');
+ if(id==='holiday'&&(v.set<=0||v.actual<=0))throw Error('Specified and measured test voltages must be positive.');
+ if(id==='thickness'&&v.min>v.max)throw Error('Minimum thickness exceeds maximum.');
+ if(id==='dftstats'&&v.min>v.max)throw Error('Minimum DFT exceeds maximum DFT.');
+ if(id==='profile'&&(v.measmin>v.measmax||v.specmin>v.specmax))throw Error('Profile minimum cannot exceed its maximum.');
+ if(id==='dust'&&(![v.quantity,v.qmax,v.size,v.smax].every(Number.isInteger)||v.quantity>5||v.qmax>5||v.size<1||v.size>5||v.smax<1||v.smax>5))throw Error('Dust quantity must be an integer 0–5 and particle size an integer 1–5.');
+ if(id==='samplearea'&&(!Number.isInteger(v.samples)||v.samples<1))throw Error('Measurements per sampling unit must be a positive integer.');
+ return c.run(v);
+}
 function calculate(id,raw){const result=validate(id,raw);for(const [k,v] of Object.entries(result))if(typeof v==='number'&&!Number.isFinite(v))throw Error('Calculation produced a non-finite result: '+k);return result;}
 const api={calculators,defects,calculate};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
