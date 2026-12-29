@@ -18,4 +18,16 @@ assert.throws(()=>E.calculate('dew',{temp:20,rh:0,surface:20}));
 assert.throws(()=>E.calculate('salt',{conc:10,vol:0.01,area:0}));
 assert.equal(E.calculators.length,24);
 assert.ok(E.defects.length>=18);
-console.log('Coating engineering engine tests passed: '+E.calculators.length+' calculators, '+E.defects.length+' defect guides.');
+
+assert.throws(()=>E.calculate('dew',{temp:20,rh:0,surface:20}));
+assert.throws(()=>E.calculate('dew',{temp:-46,rh:50,surface:-40}),/between/);
+r=E.calculate('dew',{temp:-5,rh:80,surface:0});assert.ok(Number.isFinite(r.dewPoint));
+assert.throws(()=>E.calculate('climate',{temp:20,rh:0,surface:20,rhmax:85,margin:3,tmin:5,tmax:40}));
+assert.throws(()=>E.calculate('dftstats',{readings:'100,NaN,120',min:90,max:130}));
+assert.throws(()=>E.calculate('dftstats',{readings:'100,-2,120',min:90,max:130}));
+assert.throws(()=>E.calculate('thickness',{layers:'100,Infinity,200',min:300,max:500}));
+assert.throws(()=>E.calculate('profile',{measmin:100,measmax:80,specmin:50,specmax:120}));
+assert.throws(()=>E.calculate('samplearea',{area:100,unitarea:10,samples:2.5}));
+assert.throws(()=>E.calculate('efficiency',{recovered:1100,used:1000}));
+assert.throws(()=>E.calculate('air',{demand:5,count:1.5,reserve:20,capacity:10}));
+\nconsole.log('Coating engineering engine tests passed: '+E.calculators.length+' calculators, '+E.defects.length+' defect guides.');
