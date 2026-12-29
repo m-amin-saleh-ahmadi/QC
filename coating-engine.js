@@ -67,7 +67,7 @@ function validate(id,raw){
    const n=Number(val);if(!Number.isFinite(n))throw Error('Invalid input: '+key);v[key]=n;
   }
  }
- for(const [k,x] of Object.entries(v))if(typeof x==='number'&&x<0&&!['temp','surface'].includes(k))throw Error('Negative input is not allowed: '+k);
+ for(const [k,x] of Object.entries(v))if(typeof x==='number'&&x<0&&!['temp','surface','tmin','tmax'].includes(k))throw Error('Negative input is not allowed: '+k);
  const validTemp=t=>Number.isFinite(t)&&t>=-45&&t<=60;
  if(['coverage','quantity','wft','dft','stripe'].includes(id)&&!(v.vs>0&&v.vs<=100))throw Error('Volume solids must be > 0 and ≤ 100%.');
  if(id==='quantity'&&v.loss>=100)throw Error('Application loss must be less than 100%.');
