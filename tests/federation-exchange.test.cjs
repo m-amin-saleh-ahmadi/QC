@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const index=fs.readFileSync('index.html','utf8');
+const profile=JSON.parse(fs.readFileSync('data/learning-profile.json','utf8'));
+assert.match(index,/masa-global-footer\.js/,'QC must load the canonical global footer and shared cognitive runtime');
+assert.match(index,/data-site="qc"/,'QC source identity must be explicit in the shared site feed');
+assert.equal(profile.site_id,'qc');
+assert.ok(profile.modules.some(m=>m.id==='coating-inspection'));
+assert.ok(profile.modules.some(m=>m.statistical.includes('process_capability')));
+assert.ok(profile.physics_plugins.includes('fick_diffusion_1d'));
+assert.ok(profile.physics_plugins.includes('heat_diffusion_1d'));
+assert.equal(profile.governance.automatic_promotion,false);
+console.log('QC federation integration passed: canonical runtime loader, coating-domain profile and model governance.');
