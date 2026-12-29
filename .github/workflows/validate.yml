@@ -32,3 +32,4 @@ jobs:
           node tests/coating-engine.test.js
           node tests/engineering-calculators.test.js
           node tests/steel-engine.test.js
+          node tests/federation-exchange.test.cjs
