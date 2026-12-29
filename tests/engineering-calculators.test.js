@@ -23,4 +23,5 @@ assert.throws(()=>E.calculate('adhesionstats',{readings:'7,NaN,8',minimum:5}),/n
 assert.throws(()=>E.calculate('dftuniformity',{readings:'400,-1,500',min:300,max:600}),/negative/);
 assert.throws(()=>E.calculate('samplearea',{area:100,unitarea:10,samples:2.5}),/integer/);
 assert.throws(()=>E.calculate('corrosionrate',{initial:12,final:11,years:0}));
-\nconsole.log('Engineering extension tests passed: '+E.calculators.length+' calculators.');
+
+console.log('Engineering extension tests passed: '+E.calculators.length+' calculators.');
