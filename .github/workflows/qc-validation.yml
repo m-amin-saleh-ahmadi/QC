@@ -28,6 +28,8 @@ jobs:
         run: node tests/coating-engine.test.js
       - name: Validate expanded engineering calculator regressions
         run: node tests/engineering-calculators.test.js
+      - name: Smoke-test every QC calculator default vector and section geometry
+        run: node tests/all-calculators-defaults.test.cjs
       - name: Validate multidisciplinary field engineering calculations
         run: node tests/quality-control-engine.test.cjs
       - name: Validate multidisciplinary field engine syntax
