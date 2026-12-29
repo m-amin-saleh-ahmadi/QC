@@ -70,6 +70,17 @@ function validate(id,raw){
  for(const [k,x] of Object.entries(v))if(typeof x==='number'&&x<0&&!['temp','surface','tmin','tmax'].includes(k))throw Error('Negative input is not allowed: '+k);
  const validTemp=t=>Number.isFinite(t)&&t>=-45&&t<=60;
  if(['coverage','quantity','wft','dft','stripe'].includes(id)&&!(v.vs>0&&v.vs<=100))throw Error('Volume solids must be > 0 and ≤ 100%.');
+ if(['coverage','wft'].includes(id)&&v.dft<=0)throw Error('Target DFT must be greater than zero.');
+ if(id==='dft'&&v.wft<=0)throw Error('Measured WFT must be greater than zero.');
+ if(id==='salt'&&v.vol<=0)throw Error('Extraction volume must be greater than zero.');
+ if(id==='mixvs'&&![v.vsa,v.vsb].every(x=>x>=0&&x<=100))throw Error('Component volume solids must be between 0 and 100%.');
+ if(id==='roughpaint'){
+  if(!Number.isInteger(v.coats)||v.coats<1)throw Error('Coat count must be a positive integer.');
+  if(!(v.vs>0&&v.vs<=100&&v.te>0&&v.te<=100))throw Error('Volume solids and transfer efficiency must be > 0 and ≤ 100%.');
+ }
+ if(id==='blastmediaflow'&&v.util>100)throw Error('Productive utilization cannot exceed 100%.');
+ if(id==='nozzlewear'&&v.current<v.new)throw Error('Current nozzle diameter cannot be smaller than its new-orifice diameter.');
+
  if(id==='quantity'&&v.loss>=100)throw Error('Application loss must be less than 100%.');
  if(id==='stripe'&&v.loss>=100)throw Error('Reserve allowance must be less than 100%.');
  if(id==='climate'){
