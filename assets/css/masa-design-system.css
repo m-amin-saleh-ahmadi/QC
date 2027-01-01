@@ -129,3 +129,20 @@ body :where(pre,code,.formula,.equation,.table-wrap,.table-responsive){max-width
  body :where(.card,.panel,.module,.tool-card,.feature-card,.workspace-card){padding:16px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+/* QC domain layer · inspection evidence, coating process and asset integrity */
+:root{--masa-domain-accent:#65cbb5;--masa-domain-soft:rgba(101,203,181,.1)}
+:where(.qc-card,.inspection-card,.coating-card,.calculator-card,.material-card,.ncr-card){
+  border:1px solid var(--masa-border-soft);border-radius:15px;
+  background:linear-gradient(145deg,rgba(20,39,59,.96),rgba(11,25,42,.98));
+}
+:where(.qc-card,.inspection-card,.coating-card,.calculator-card,.material-card,.ncr-card){padding:clamp(15px,2vw,23px)}
+:where(.qc-status,.inspection-status,.hold-point,.lot-status){
+  display:inline-flex;align-items:center;border:1px solid rgba(101,203,181,.32);
+  border-radius:999px;padding:4px 9px;background:var(--masa-domain-soft);color:#9ce4d2;font-weight:700;
+}
+:where(.qc-formula,.coating-equation,.inspection-limit){font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+:where(.qc-table,.inspection-table,.traceability-table){width:100%;border-collapse:collapse}
+:where(.qc-table,.inspection-table,.traceability-table) :where(th,td){padding:9px 11px;border-bottom:1px solid var(--masa-border-soft);text-align:start}
+:where(.qc-warning,.acceptance-note){border-inline-start:3px solid #e6b96b;padding:11px 14px;background:rgba(230,185,107,.08);border-radius:0 10px 10px 0}
